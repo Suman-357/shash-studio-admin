@@ -1,19 +1,32 @@
 import React, { useState } from "react";
 import { useOutletContext, Link } from "react-router-dom";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from "@/components/ui/dialog";
 
 export const OverviewPage = () => {
   const { batches = [], registrations = [], backendStats } = useOutletContext();
   const [viewingBatch, setViewingBatch] = useState(null);
 
-  const totalRevenue =
-    backendStats?.totalRevenue ||
-    registrations
-      .filter((r) => r.paymentStatus === "completed")
-      .reduce((sum, r) => sum + (r.amount || 0), 0);
+  const paidRegistrations = registrations.filter((r) => r.paymentStatus === "completed");
+  const pendingCount = registrations.filter((r) => r.paymentStatus !== "completed").length;
 
+  const totalRevenue =
+    backendStats?.totalRevenue ??
+    paidRegistrations.reduce((sum, r) => sum + (r.amount || 0), 0);
+
+  const paidEnrollmentsCount = backendStats?.paidRegistrations ?? paidRegistrations.length;
   const totalSeats = batches.reduce((sum, b) => sum + (b.capacity || 20), 0);
-  const totalBookedSeats = registrations.length;
-  const overallOccupancy = totalSeats > 0 ? Math.round((totalBookedSeats / totalSeats) * 100) : 0;
+  const overallOccupancy =
+    totalSeats > 0 ? Math.min(100, Math.round((paidEnrollmentsCount / totalSeats) * 100)) : 0;
 
   return (
     <div className="space-y-6">
@@ -46,13 +59,13 @@ export const OverviewPage = () => {
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Gross Revenue */}
-        <div className="rounded-2xl border border-[#E2DDD2] bg-white p-5 shadow-xs transition-hover hover:shadow-md flex flex-col justify-between">
+        <Card className="p-5 transition-all hover:shadow-md flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-[11.5px] font-bold uppercase tracking-wider text-[#5C665F]">
+              <p className="text-[11.5px] font-bold uppercase tracking-wider text-muted-foreground">
                 Total Gross Revenue
               </p>
-              <h3 className="my-2 font-serif text-2xl sm:text-3xl font-bold text-[#1C3325] leading-tight">
+              <h3 className="my-2 font-serif text-2xl sm:text-3xl font-bold text-primary leading-tight">
                 ₹{totalRevenue.toLocaleString("en-IN")}
               </h3>
             </div>
@@ -60,44 +73,44 @@ export const OverviewPage = () => {
               <span className="material-symbols-outlined text-[24px]">payments</span>
             </span>
           </div>
-          <p className="text-[11.5px] text-[#5C665F] pt-2 border-t border-[#E2DDD2]/50">
-            UPI, GPay & direct student enrollments
+          <p className="text-[11.5px] text-muted-foreground pt-2 border-t border-border/50">
+            Completed payments only (pending excluded)
           </p>
-        </div>
+        </Card>
 
         {/* Total Enrollments */}
-        <div className="rounded-2xl border border-[#E2DDD2] bg-white p-5 shadow-xs transition-hover hover:shadow-md flex flex-col justify-between">
+        <Card className="p-5 transition-all hover:shadow-md flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-[11.5px] font-bold uppercase tracking-wider text-[#5C665F]">
-                Total Enrollments
+              <p className="text-[11.5px] font-bold uppercase tracking-wider text-muted-foreground">
+                Paid Enrollments
               </p>
-              <h3 className="my-2 font-serif text-2xl sm:text-3xl font-bold text-[#1C3325] leading-tight">
-                {registrations.length} Students
+              <h3 className="my-2 font-serif text-2xl sm:text-3xl font-bold text-primary leading-tight">
+                {paidEnrollmentsCount} Students
               </h3>
             </div>
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E0F2FE] text-[#0369A1]">
               <span className="material-symbols-outlined text-[24px]">person_check</span>
             </span>
           </div>
-          <p className="text-[11.5px] text-[#5C665F] pt-2 border-t border-[#E2DDD2]/50">
-            Active across {batches.length} scheduled time slots
+          <p className="text-[11.5px] text-muted-foreground pt-2 border-t border-border/50">
+            Active across {batches.length} slots{pendingCount > 0 ? ` · ${pendingCount} pending` : ""}
           </p>
-        </div>
+        </Card>
 
         {/* Overall Occupancy */}
-        <div className="rounded-2xl border border-[#E2DDD2] bg-white p-5 shadow-xs transition-hover hover:shadow-md flex flex-col justify-between">
+        <Card className="p-5 transition-all hover:shadow-md flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <div className="w-full mr-2">
-              <p className="text-[11.5px] font-bold uppercase tracking-wider text-[#5C665F]">
+              <p className="text-[11.5px] font-bold uppercase tracking-wider text-muted-foreground">
                 Capacity Filled
               </p>
-              <h3 className="my-2 font-serif text-2xl sm:text-3xl font-bold text-[#1C3325] leading-tight">
+              <h3 className="my-2 font-serif text-2xl sm:text-3xl font-bold text-primary leading-tight">
                 {overallOccupancy}%
               </h3>
-              <div className="h-2 w-full rounded-full bg-[#EFECE3] overflow-hidden my-1">
+              <div className="h-2 w-full rounded-full bg-secondary overflow-hidden my-1">
                 <div
-                  className="h-full rounded-full bg-[#1C3325] transition-all duration-500"
+                  className="h-full rounded-full bg-primary transition-all duration-500"
                   style={{ width: `${overallOccupancy}%` }}
                 />
               </div>
@@ -106,30 +119,30 @@ export const OverviewPage = () => {
               <span className="material-symbols-outlined text-[24px]">monitoring</span>
             </span>
           </div>
-          <p className="text-[11.5px] text-[#5C665F] pt-2 border-t border-[#E2DDD2]/50">
+          <p className="text-[11.5px] text-muted-foreground pt-2 border-t border-border/50">
             Based on batch limits
           </p>
-        </div>
+        </Card>
 
         {/* Active Batches */}
-        <div className="rounded-2xl border border-[#E2DDD2] bg-white p-5 shadow-xs transition-hover hover:shadow-md flex flex-col justify-between">
+        <Card className="p-5 transition-all hover:shadow-md flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-[11.5px] font-bold uppercase tracking-wider text-[#5C665F]">
+              <p className="text-[11.5px] font-bold uppercase tracking-wider text-muted-foreground">
                 Live Batches
               </p>
-              <h3 className="my-2 font-serif text-2xl sm:text-3xl font-bold text-[#1C3325] leading-tight">
+              <h3 className="my-2 font-serif text-2xl sm:text-3xl font-bold text-primary leading-tight">
                 {batches.filter((b) => b.status === "active").length} Active
               </h3>
             </div>
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EDE8DE] text-[#1C3325]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
               <span className="material-symbols-outlined text-[24px]">spa</span>
             </span>
           </div>
-          <p className="text-[11.5px] text-[#5C665F] pt-2 border-t border-[#E2DDD2]/50">
+          <p className="text-[11.5px] text-muted-foreground pt-2 border-t border-border/50">
             Kannada + English bilingual instruction
           </p>
-        </div>
+        </Card>
       </div>
 
       {/* Time Slots & Occupancy Breakdown Section */}
@@ -155,7 +168,7 @@ export const OverviewPage = () => {
         {/* Slot Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-5">
           {batches.map((batch) => {
-            const enrolledInSlot = registrations.filter(
+            const enrolledInSlot = paidRegistrations.filter(
               (r) => r.slot === batch.slotTime || r.batchId === batch._id
             );
             const occupancy = Math.round(
@@ -246,84 +259,80 @@ export const OverviewPage = () => {
         </div>
       </div>
 
-      {/* VIEW BATCH ROSTER MODAL */}
-      {viewingBatch && (
-        <div className="modal-overlay" onClick={() => setViewingBatch(null)}>
-          <div className="modal-card max-w-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between border-b border-[#E2DDD2] p-5">
-              <div>
-                <span className="badge badge-neutral">{viewingBatch.batchCode}</span>
-                <h3 className="font-serif text-xl font-bold text-[#1C3325] mt-1">
-                  {viewingBatch.title} • Student Roster
-                </h3>
-                <p className="text-[12px] text-[#5C665F]">
+      {/* VIEW BATCH ROSTER MODAL (shadcn Dialog) */}
+      <Dialog open={Boolean(viewingBatch)} onOpenChange={(open) => !open && setViewingBatch(null)}>
+        <DialogContent className="max-w-2xl">
+          {viewingBatch && (
+            <>
+              <DialogHeader>
+                <div className="mb-1">
+                  <Badge variant="secondary" className="font-mono">
+                    {viewingBatch.batchCode}
+                  </Badge>
+                </div>
+                <DialogTitle>{viewingBatch.title} • Student Roster</DialogTitle>
+                <DialogDescription>
                   Slot Time: <strong>{viewingBatch.slotTime}</strong> • Instructor: {viewingBatch.instructorName}
-                </p>
-              </div>
-              <button onClick={() => setViewingBatch(null)} className="btn-icon">
-                <span className="material-symbols-outlined">close</span>
-              </button>
-            </div>
+                </DialogDescription>
+              </DialogHeader>
 
-            <div className="p-5 max-h-[60vh] overflow-y-auto space-y-2.5">
-              {(() => {
-                const roster = registrations.filter(
-                  (r) => r.slot === viewingBatch.slotTime || r.batchId === viewingBatch._id
-                );
-
-                if (roster.length === 0) {
-                  return (
-                    <p className="text-center py-8 text-[#5C665F]">
-                      No students enrolled in this batch slot yet.
-                    </p>
+              <div className="px-6 py-4 max-h-[60vh] overflow-y-auto space-y-2.5">
+                {(() => {
+                  const roster = paidRegistrations.filter(
+                    (r) => r.slot === viewingBatch.slotTime || r.batchId === viewingBatch._id
                   );
-                }
 
-                return roster.map((s, idx) => (
-                  <div
-                    key={s.bookingId || idx}
-                    className="flex items-center justify-between rounded-xl border border-[#E2DDD2] bg-[#FAF8F2] p-3.5"
-                  >
-                    <div>
-                      <div className="font-bold text-[#1C3325] text-[14px]">
-                        {idx + 1}. {s.fullName}
+                  if (roster.length === 0) {
+                    return (
+                      <p className="text-center py-8 text-muted-foreground text-sm">
+                        No paid students enrolled in this batch slot yet.
+                      </p>
+                    );
+                  }
+
+                  return roster.map((s, idx) => (
+                    <div
+                      key={s.bookingId || idx}
+                      className="flex items-center justify-between rounded-xl border border-border bg-card p-3.5 shadow-2xs"
+                    >
+                      <div>
+                        <div className="font-bold text-primary text-[14px]">
+                          {idx + 1}. {s.fullName}
+                        </div>
+                        <div className="text-[12px] text-muted-foreground mt-0.5">
+                          Booking ID: <strong className="font-mono">{s.bookingId}</strong> • Health: {s.healthNotes || "beginner"}
+                        </div>
                       </div>
-                      <div className="text-[12px] text-[#5C665F] mt-0.5">
-                        Booking ID: <strong className="font-mono">{s.bookingId}</strong> • Health: {s.healthNotes || "beginner"}
+
+                      <div className="flex items-center gap-2">
+                        <Badge variant={s.paymentStatus === "completed" ? "success" : "warning"}>
+                          {s.paymentStatus}
+                        </Badge>
+                        <Button asChild variant="outline" size="icon">
+                          <a
+                            href={`https://wa.me/91${s.whatsapp.slice(-10)}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            title="Chat on WhatsApp"
+                          >
+                            <span className="material-symbols-outlined text-[18px] text-[#0E6848]">chat</span>
+                          </a>
+                        </Button>
                       </div>
                     </div>
+                  ));
+                })()}
+              </div>
 
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`badge ${
-                          s.paymentStatus === "completed" ? "badge-success" : "badge-warning"
-                        }`}
-                      >
-                        {s.paymentStatus}
-                      </span>
-                      <a
-                        href={`https://wa.me/91${s.whatsapp.slice(-10)}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="btn-icon text-[#0E6848]"
-                        title="Chat on WhatsApp"
-                      >
-                        <span className="material-symbols-outlined text-[18px]">chat</span>
-                      </a>
-                    </div>
-                  </div>
-                ));
-              })()}
-            </div>
-
-            <div className="border-t border-[#E2DDD2] p-4 text-right">
-              <button onClick={() => setViewingBatch(null)} className="btn-secondary">
-                Close Roster
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setViewingBatch(null)}>
+                  Close Roster
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

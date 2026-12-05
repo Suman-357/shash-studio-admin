@@ -1,6 +1,34 @@
 import React, { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { CustomSelect } from "../components/common/CustomSelect";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from "@/components/ui/table";
 
 export const BatchesPage = () => {
   const {
@@ -136,22 +164,23 @@ export const BatchesPage = () => {
           </p>
         </div>
         <div className="flex items-center gap-2.5">
-          <button
+          <Button
             onClick={() => setIsCreatingSection(true)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#2D4A37]/20 px-4 py-2.5 text-[13px] font-bold text-[#1C3325] hover:bg-[#EDE8DE] transition-all shadow-xs cursor-pointer"
+            variant="outline"
+            size="lg"
             type="button"
           >
-            <span className="material-symbols-outlined text-[18px] text-[#C26D38]">category</span>
+            <span className="material-symbols-outlined text-[18px] text-accent">category</span>
             <span>+ Add Section</span>
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => setIsCreatingBatch(true)}
-            className="inline-flex items-center gap-2 rounded-full bg-[#1C3325] px-5 py-2.5 text-[13px] font-bold text-white hover:bg-[#2D4A37] transition-all shadow-sm cursor-pointer"
+            size="lg"
             type="button"
           >
             <span className="material-symbols-outlined text-[18px]">add_circle</span>
             <span>Add New Batch Slot</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -202,461 +231,395 @@ export const BatchesPage = () => {
         })}
       </div>
 
-      {/* Table Container */}
-      <div className="admin-table-container">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Batch Code</th>
-              <th>Program & Title</th>
-              <th>Current Slot Timing</th>
-              <th>Occupancy / Capacity</th>
-              <th>Instructor</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {batches
-              .filter((b) => {
-                if (sectionFilter === "all") return true;
-                const bSec = b.section || b.workshopId?.section || "yoga";
-                return bSec === sectionFilter;
-              })
-              .map((b) => {
-              const enrolledCount = registrations.filter(
-                (r) => r.slot === b.slotTime || r.batchId === b._id
-              ).length;
+      {/* Table Container (shadcn Table) */}
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Batch Code</TableHead>
+            <TableHead>Program &amp; Title</TableHead>
+            <TableHead>Current Slot Timing</TableHead>
+            <TableHead>Occupancy / Capacity</TableHead>
+            <TableHead>Instructor</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {batches
+            .filter((b) => {
+              if (sectionFilter === "all") return true;
+              const bSec = b.section || b.workshopId?.section || "yoga";
+              return bSec === sectionFilter;
+            })
+            .map((b) => {
+              const enrolledCount =
+                b.enrolledCount ??
+                registrations.filter(
+                  (r) =>
+                    r.paymentStatus === "completed" &&
+                    (r.slot === b.slotTime || r.batchId === b._id)
+                ).length;
 
               return (
-                <tr key={b._id}>
-                  <td>
-                    <span className="badge badge-neutral font-mono font-bold">
+                <TableRow key={b._id}>
+                  <TableCell>
+                    <Badge variant="secondary" className="font-mono">
                       {b.batchCode}
-                    </span>
-                  </td>
-                  <td>
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#1C3325]">{b.title}</span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EDE8DE] text-[#1C3325]">
+                      <span className="font-bold text-primary">{b.title}</span>
+                      <Badge variant="secondary" className="text-[10px]">
                         {b.section === "music" ? "🎵 Music" : b.section === "other" ? "🍃 Other" : "🧘 Yoga"}
-                      </span>
+                      </Badge>
                     </div>
-                    <div className="text-[11.5px] text-[#5C665F]">
+                    <div className="text-[11.5px] text-muted-foreground">
                       {b.workshopId?.title || "Flagship 21-Day"}
                     </div>
-                  </td>
-                  <td>
-                    <div className="flex items-center gap-1.5 font-bold text-[#131A15]">
-                      <span className="material-symbols-outlined text-[16px] text-[#C26D38]">
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-1.5 font-bold text-foreground">
+                      <span className="material-symbols-outlined text-[16px] text-accent">
                         alarm
                       </span>
                       <span>{b.slotTime}</span>
                     </div>
                     {b.rescheduleReason && (
-                      <div className="text-[11px] text-[#C26D38] mt-0.5">
+                      <div className="text-[11px] text-accent mt-0.5">
                         * {b.rescheduleReason}
                       </div>
                     )}
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <div className="font-bold text-[13px]">
                       {enrolledCount} / {b.capacity} Students
                     </div>
-                    <div className="text-[11px] text-[#5C665F]">
+                    <div className="text-[11px] text-muted-foreground">
                       {Math.max(0, b.capacity - enrolledCount)} spots left
                     </div>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <span className="text-[13px] font-medium">{b.instructorName || "Sushii"}</span>
-                  </td>
-                  <td>
-                    <span
-                      className={`badge ${
-                        b.status === "active" ? "badge-success" : "badge-warning"
-                      }`}
-                    >
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={b.status === "active" ? "success" : "warning"}>
                       {b.status}
-                    </span>
-                  </td>
-                  <td>
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
                     <div className="flex items-center gap-1.5">
-                      <button
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
                         onClick={() => setViewingBatch(b)}
-                        className="btn-icon"
                         title="View enrolled students roster"
                       >
                         <span className="material-symbols-outlined text-[18px]">group</span>
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
                         onClick={() => setEditingBatch(b)}
-                        className="btn-icon"
                         title="Edit batch settings"
                       >
                         <span className="material-symbols-outlined text-[18px]">edit</span>
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
                         onClick={() => {
                           setReschedulingBatch(b);
                           setRescheduleBatchForm({ newSlotTime: b.slotTime, reason: "" });
                         }}
-                        className="btn-icon"
                         title="Reschedule slot timing"
                       >
                         <span className="material-symbols-outlined text-[18px]">update</span>
-                      </button>
+                      </Button>
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               );
             })}
-          </tbody>
-        </table>
-      </div>
+        </TableBody>
+      </Table>
 
-      {/* MODAL 1: VIEW BATCH ROSTER */}
-      {viewingBatch && (
-        <div className="modal-overlay" onClick={() => setViewingBatch(null)}>
-          <div className="modal-card max-w-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between border-b border-[#E2DDD2] p-5">
-              <div>
-                <span className="badge badge-neutral">{viewingBatch.batchCode}</span>
-                <h3 className="font-serif text-xl font-bold text-[#1C3325] mt-1">
-                  {viewingBatch.title} • Student Roster
-                </h3>
-                <p className="text-[12px] text-[#5C665F]">
-                  Slot Time: <strong>{viewingBatch.slotTime}</strong> • Instructor: {viewingBatch.instructorName}
-                </p>
-              </div>
-              <button onClick={() => setViewingBatch(null)} className="btn-icon">
-                <span className="material-symbols-outlined">close</span>
-              </button>
-            </div>
-
-            <div className="p-5 max-h-[60vh] overflow-y-auto space-y-2.5">
-              {(() => {
-                const roster = registrations.filter(
-                  (r) => r.slot === viewingBatch.slotTime || r.batchId === viewingBatch._id
-                );
-
-                if (roster.length === 0) {
-                  return (
-                    <p className="text-center py-8 text-[#5C665F]">
-                      No students enrolled in this batch slot yet.
-                    </p>
-                  );
-                }
-
-                return roster.map((s, idx) => (
-                  <div
-                    key={s.bookingId || idx}
-                    className="flex items-center justify-between rounded-xl border border-[#E2DDD2] bg-[#FAF8F2] p-3.5"
-                  >
-                    <div>
-                      <div className="font-bold text-[#1C3325] text-[14px]">
-                        {idx + 1}. {s.fullName}
-                      </div>
-                      <div className="text-[12px] text-[#5C665F] mt-0.5">
-                        Booking ID: <strong className="font-mono">{s.bookingId}</strong> • Health: {s.healthNotes || "beginner"}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`badge ${
-                          s.paymentStatus === "completed" ? "badge-success" : "badge-warning"
-                        }`}
-                      >
-                        {s.paymentStatus}
-                      </span>
-                      <a
-                        href={`https://wa.me/91${s.whatsapp.slice(-10)}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="btn-icon text-[#0E6848]"
-                        title="Chat on WhatsApp"
-                      >
-                        <span className="material-symbols-outlined text-[18px]">chat</span>
-                      </a>
-                    </div>
-                  </div>
-                ));
-              })()}
-            </div>
-
-            <div className="border-t border-[#E2DDD2] p-4 text-right">
-              <button onClick={() => setViewingBatch(null)} className="btn-secondary">
-                Close Roster
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL 2: RESCHEDULE ENTIRE BATCH */}
-      {reschedulingBatch && (
-        <div className="modal-overlay" onClick={() => setReschedulingBatch(null)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <form onSubmit={handleExecuteBatchReschedule}>
-              <div className="flex items-center justify-between border-b border-[#E2DDD2] p-5">
-                <div>
-                  <h3 className="font-serif text-xl font-bold text-[#1C3325]">
-                    Reschedule Batch Slot Timing
-                  </h3>
-                  <p className="text-[12px] text-[#5C665F]">
-                    Batch: <strong>{reschedulingBatch.title}</strong> (Currently: {reschedulingBatch.slotTime})
-                  </p>
+      {/* MODAL 1: VIEW BATCH ROSTER (Radix Dialog) */}
+      <Dialog open={Boolean(viewingBatch)} onOpenChange={(open) => !open && setViewingBatch(null)}>
+        <DialogContent className="max-w-2xl">
+          {viewingBatch && (
+            <>
+              <DialogHeader>
+                <div className="mb-1">
+                  <Badge variant="secondary" className="font-mono">{viewingBatch.batchCode}</Badge>
                 </div>
-                <button type="button" onClick={() => setReschedulingBatch(null)} className="btn-icon">
-                  <span className="material-symbols-outlined">close</span>
-                </button>
+                <DialogTitle>{viewingBatch.title} • Student Roster</DialogTitle>
+                <DialogDescription>
+                  Slot Time: <strong>{viewingBatch.slotTime}</strong> • Instructor: {viewingBatch.instructorName}
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="p-5 max-h-[60vh] overflow-y-auto space-y-2.5">
+                {(() => {
+                  const roster = registrations.filter(
+                    (r) =>
+                      r.paymentStatus === "completed" &&
+                      (r.slot === viewingBatch.slotTime || r.batchId === viewingBatch._id)
+                  );
+
+                  if (roster.length === 0) {
+                    return (
+                      <p className="text-center py-8 text-muted-foreground">
+                        No paid students enrolled in this batch slot yet.
+                      </p>
+                    );
+                  }
+
+                  return roster.map((s, idx) => (
+                    <div
+                      key={s.bookingId || idx}
+                      className="flex items-center justify-between rounded-xl border border-border bg-card p-3.5"
+                    >
+                      <div>
+                        <div className="font-bold text-primary text-[14px]">
+                          {idx + 1}. {s.fullName}
+                        </div>
+                        <div className="text-[12px] text-muted-foreground mt-0.5">
+                          Booking ID: <strong className="font-mono">{s.bookingId}</strong> • Health: {s.healthNotes || "beginner"}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <Badge variant={s.paymentStatus === "completed" ? "success" : "warning"}>
+                          {s.paymentStatus}
+                        </Badge>
+                        <Button asChild variant="outline" size="icon">
+                          <a
+                            href={`https://wa.me/91${String(s.whatsapp || "").slice(-10)}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            title="Chat on WhatsApp"
+                          >
+                            <span className="material-symbols-outlined text-[18px] text-[#0E6848]">chat</span>
+                          </a>
+                        </Button>
+                      </div>
+                    </div>
+                  ));
+                })()}
               </div>
 
-              <div className="p-5 space-y-4">
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setViewingBatch(null)}>
+                  Close Roster
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* MODAL 2: RESCHEDULE ENTIRE BATCH (Radix Dialog) */}
+      <Dialog open={Boolean(reschedulingBatch)} onOpenChange={(open) => !open && setReschedulingBatch(null)}>
+        <DialogContent className="max-w-lg">
+          {reschedulingBatch && (
+            <form onSubmit={handleExecuteBatchReschedule}>
+              <DialogHeader>
+                <DialogTitle>Reschedule Batch Slot Timing</DialogTitle>
+                <DialogDescription>
+                  Batch: <strong>{reschedulingBatch.title}</strong> (Currently: {reschedulingBatch.slotTime})
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="p-6 space-y-4">
                 <div className="rounded-xl bg-[#FEF3D6] p-3 text-[12.5px] text-[#945B09] border border-[#945B09]/20">
                   ⚠️ <strong>Notice:</strong> Changing this slot timing will automatically migrate all enrolled students and append an entry to their <code>rescheduleHistory</code> audit trail.
                 </div>
 
-                <div>
-                  <label className="block text-[12.5px] font-semibold mb-1">
-                    New Slot Timing *
-                  </label>
-                  <input
+                <div className="space-y-1.5">
+                  <Label>New Slot Timing *</Label>
+                  <Input
                     type="text"
                     required
                     value={rescheduleBatchForm.newSlotTime}
                     onChange={(e) => setRescheduleBatchForm({ ...rescheduleBatchForm, newSlotTime: e.target.value })}
                     placeholder="e.g. 6:00 AM – 7:00 AM IST"
-                    className="input-text"
                   />
                 </div>
 
-                <div>
-                  <label className="block text-[12.5px] font-semibold mb-1">
-                    Reason for Reschedule *
-                  </label>
-                  <textarea
+                <div className="space-y-1.5">
+                  <Label>Reason for Reschedule *</Label>
+                  <Textarea
                     rows={3}
                     required
                     value={rescheduleBatchForm.reason}
                     onChange={(e) => setRescheduleBatchForm({ ...rescheduleBatchForm, reason: e.target.value })}
                     placeholder="e.g. Studio schedule adjustment for Mysore sunrise..."
-                    className="input-text"
                   />
                 </div>
               </div>
 
-              <div className="border-t border-[#E2DDD2] p-4 flex justify-end gap-2.5">
-                <button type="button" onClick={() => setReschedulingBatch(null)} className="btn-secondary">
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setReschedulingBatch(null)}>
                   Cancel
-                </button>
-                <button type="submit" className="btn-primary">
-                  Confirm & Migrate Students
-                </button>
-              </div>
+                </Button>
+                <Button type="submit">Confirm &amp; Migrate Students</Button>
+              </DialogFooter>
             </form>
-          </div>
-        </div>
-      )}
+          )}
+        </DialogContent>
+      </Dialog>
 
-      {/* MODAL 3: CREATE NEW BATCH SLOT */}
-      {isCreatingBatch && (
-        <div className="modal-overlay" onClick={() => setIsCreatingBatch(false)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <form onSubmit={handleCreateBatch}>
-              <div className="flex items-center justify-between border-b border-[#E2DDD2] p-5">
-                <div>
-                  <h3 className="font-serif text-xl font-bold text-[#1C3325]">
-                    Create New Batch Slot
-                  </h3>
-                  <p className="text-[12px] text-[#5C665F]">
-                    Add a new daily class time slot to the shala schedule.
-                  </p>
-                </div>
-                <button type="button" onClick={() => setIsCreatingBatch(false)} className="btn-icon">
-                  <span className="material-symbols-outlined">close</span>
-                </button>
+      {/* MODAL 3: CREATE NEW BATCH SLOT (Radix Dialog) */}
+      <Dialog open={isCreatingBatch} onOpenChange={setIsCreatingBatch}>
+        <DialogContent className="max-w-xl">
+          <form onSubmit={handleCreateBatch} className="overflow-y-auto max-h-[82vh]">
+            <DialogHeader>
+              <DialogTitle>Create New Batch Slot</DialogTitle>
+              <DialogDescription>
+                Add a new daily class time slot to the shala schedule.
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="p-6 space-y-3.5">
+              <div className="space-y-1.5">
+                <Label>Batch Title *</Label>
+                <Input
+                  type="text"
+                  required
+                  value={newBatchForm.title}
+                  onChange={(e) => setNewBatchForm({ ...newBatchForm, title: e.target.value })}
+                  placeholder="e.g. Evening Mysore Wind-Down Batch"
+                />
               </div>
 
-              <div className="p-5 space-y-3.5">
-                <div>
-                  <label className="block text-[12.5px] font-semibold mb-1">
-                    Batch Title *
-                  </label>
-                  <input
+              <div className="space-y-1.5">
+                <Label>Section / Discipline *</Label>
+                <CustomSelect
+                  value={newBatchForm.section}
+                  onChange={(e) => setNewBatchForm({ ...newBatchForm, section: e.target.value })}
+                  options={sections.map((sec) => ({
+                    value: sec.slug || sec.id,
+                    label: sec.name,
+                    labelKn: sec.nameKn,
+                    emoji: sec.emoji || "✨",
+                    icon: sec.icon
+                  }))}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label>Slot Timing *</Label>
+                  <Input
                     type="text"
                     required
-                    value={newBatchForm.title}
-                    onChange={(e) => setNewBatchForm({ ...newBatchForm, title: e.target.value })}
-                    placeholder="e.g. Evening Mysore Wind-Down Batch"
-                    className="input-text"
+                    value={newBatchForm.slotTime}
+                    onChange={(e) => setNewBatchForm({ ...newBatchForm, slotTime: e.target.value })}
+                    placeholder="e.g. 7:00 PM – 8:00 PM IST"
                   />
                 </div>
-
-                <div>
-                  <label className="block text-[12.5px] font-semibold mb-1">
-                    Section / Discipline *
-                  </label>
-                  <CustomSelect
-                    value={newBatchForm.section}
-                    onChange={(e) => setNewBatchForm({ ...newBatchForm, section: e.target.value })}
-                    options={sections.map((sec) => ({
-                      value: sec.slug || sec.id,
-                      label: sec.name,
-                      labelKn: sec.nameKn,
-                      emoji: sec.emoji || "✨",
-                      icon: sec.icon
-                    }))}
+                <div className="space-y-1.5">
+                  <Label>Capacity *</Label>
+                  <Input
+                    type="number"
+                    required
+                    min={1}
+                    max={100}
+                    value={newBatchForm.capacity}
+                    onChange={(e) => setNewBatchForm({ ...newBatchForm, capacity: e.target.value })}
                   />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[12.5px] font-semibold mb-1">
-                      Slot Timing *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={newBatchForm.slotTime}
-                      onChange={(e) => setNewBatchForm({ ...newBatchForm, slotTime: e.target.value })}
-                      placeholder="e.g. 7:00 PM – 8:00 PM IST"
-                      className="input-text"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[12.5px] font-semibold mb-1">
-                      Capacity *
-                    </label>
-                    <input
-                      type="number"
-                      required
-                      min={1}
-                      max={100}
-                      value={newBatchForm.capacity}
-                      onChange={(e) => setNewBatchForm({ ...newBatchForm, capacity: e.target.value })}
-                      className="input-text"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[12.5px] font-semibold mb-1">
-                      Start Date *
-                    </label>
-                    <input
-                      type="date"
-                      required
-                      value={newBatchForm.startDate}
-                      onChange={(e) => setNewBatchForm({ ...newBatchForm, startDate: e.target.value })}
-                      className="input-text"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[12.5px] font-semibold mb-1">
-                      End Date *
-                    </label>
-                    <input
-                      type="date"
-                      required
-                      value={newBatchForm.endDate}
-                      onChange={(e) => setNewBatchForm({ ...newBatchForm, endDate: e.target.value })}
-                      className="input-text"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[12.5px] font-semibold mb-1">
-                    Instructor Name
-                  </label>
-                  <input
-                    type="text"
-                    value={newBatchForm.instructorName}
-                    onChange={(e) => setNewBatchForm({ ...newBatchForm, instructorName: e.target.value })}
-                    className="input-text"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[12.5px] font-semibold mb-1">
-                    Live Zoom Meeting Link
-                  </label>
-                  <input
-                    type="url"
-                    value={newBatchForm.zoomLink}
-                    onChange={(e) => setNewBatchForm({ ...newBatchForm, zoomLink: e.target.value })}
-                    className="input-text"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[12.5px] font-semibold mb-1">
-                    WhatsApp Group Invite Link (Unlocked After Payment)
-                  </label>
-                  <input
-                    type="url"
-                    value={newBatchForm.whatsappGroupLink}
-                    onChange={(e) => setNewBatchForm({ ...newBatchForm, whatsappGroupLink: e.target.value })}
-                    placeholder="https://chat.whatsapp.com/..."
-                    className="input-text"
-                  />
-                  <p className="text-[11px] text-[#5C665F] mt-1">
-                    Tip: Turn ON &ldquo;Approve New Members&rdquo; in WhatsApp Group Settings so only paid students are approved.
-                  </p>
                 </div>
               </div>
 
-              <div className="border-t border-[#E2DDD2] p-4 flex justify-end gap-2.5">
-                <button type="button" onClick={() => setIsCreatingBatch(false)} className="btn-secondary">
-                  Cancel
-                </button>
-                <button type="submit" className="btn-primary">
-                  Publish Batch
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL 4: EDIT BATCH SETTINGS */}
-      {editingBatch && (
-        <div className="modal-overlay" onClick={() => setEditingBatch(null)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <form onSubmit={handleSaveBatchEdit}>
-              <div className="flex items-center justify-between border-b border-[#E2DDD2] p-5">
-                <div>
-                  <h3 className="font-serif text-xl font-bold text-[#1C3325]">
-                    Edit Batch Settings
-                  </h3>
-                  <p className="text-[12px] text-[#5C665F]">
-                    {editingBatch.batchCode}
-                  </p>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label>Start Date *</Label>
+                  <Input
+                    type="date"
+                    required
+                    value={newBatchForm.startDate}
+                    onChange={(e) => setNewBatchForm({ ...newBatchForm, startDate: e.target.value })}
+                  />
                 </div>
-                <button type="button" onClick={() => setEditingBatch(null)} className="btn-icon">
-                  <span className="material-symbols-outlined">close</span>
-                </button>
+                <div className="space-y-1.5">
+                  <Label>End Date *</Label>
+                  <Input
+                    type="date"
+                    required
+                    value={newBatchForm.endDate}
+                    onChange={(e) => setNewBatchForm({ ...newBatchForm, endDate: e.target.value })}
+                  />
+                </div>
               </div>
 
-              <div className="p-5 space-y-3.5">
-                <div>
-                  <label className="block text-[12.5px] font-semibold mb-1">
-                    Batch Title
-                  </label>
-                  <input
+              <div className="space-y-1.5">
+                <Label>Instructor Name</Label>
+                <Input
+                  type="text"
+                  value={newBatchForm.instructorName}
+                  onChange={(e) => setNewBatchForm({ ...newBatchForm, instructorName: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label>Live Zoom Meeting Link</Label>
+                <Input
+                  type="url"
+                  value={newBatchForm.zoomLink}
+                  onChange={(e) => setNewBatchForm({ ...newBatchForm, zoomLink: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label>WhatsApp Group Invite Link (Unlocked After Payment)</Label>
+                <Input
+                  type="url"
+                  value={newBatchForm.whatsappGroupLink}
+                  onChange={(e) => setNewBatchForm({ ...newBatchForm, whatsappGroupLink: e.target.value })}
+                  placeholder="https://chat.whatsapp.com/..."
+                />
+                <p className="text-[11px] text-muted-foreground">
+                  Tip: Turn ON &ldquo;Approve New Members&rdquo; in WhatsApp Group Settings so only paid students are approved.
+                </p>
+              </div>
+            </div>
+
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setIsCreatingBatch(false)}>
+                Cancel
+              </Button>
+              <Button type="submit">Publish Batch</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* MODAL 4: EDIT BATCH SETTINGS (Radix Dialog) */}
+      <Dialog open={Boolean(editingBatch)} onOpenChange={(open) => !open && setEditingBatch(null)}>
+        <DialogContent className="max-w-xl">
+          {editingBatch && (
+            <form onSubmit={handleSaveBatchEdit} className="overflow-y-auto max-h-[82vh]">
+              <DialogHeader>
+                <DialogTitle>Edit Batch Settings</DialogTitle>
+                <DialogDescription>{editingBatch.batchCode}</DialogDescription>
+              </DialogHeader>
+
+              <div className="p-6 space-y-3.5">
+                <div className="space-y-1.5">
+                  <Label>Batch Title</Label>
+                  <Input
                     type="text"
                     value={editingBatch.title}
                     onChange={(e) => setEditingBatch({ ...editingBatch, title: e.target.value })}
-                    className="input-text"
                   />
                 </div>
 
-                <div>
-                  <label className="block text-[12.5px] font-semibold mb-1">
-                    Section / Discipline *
-                  </label>
+                <div className="space-y-1.5">
+                  <Label>Section / Discipline *</Label>
                   <CustomSelect
                     value={editingBatch.section || "yoga"}
                     onChange={(e) => setEditingBatch({ ...editingBatch, section: e.target.value })}
@@ -671,203 +634,162 @@ export const BatchesPage = () => {
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[12.5px] font-semibold mb-1">
-                      Slot Timing
-                    </label>
-                    <input
+                  <div className="space-y-1.5">
+                    <Label>Slot Timing</Label>
+                    <Input
                       type="text"
                       value={editingBatch.slotTime}
                       onChange={(e) => setEditingBatch({ ...editingBatch, slotTime: e.target.value })}
-                      className="input-text"
                     />
                   </div>
-                  <div>
-                    <label className="block text-[12.5px] font-semibold mb-1">
-                      Capacity
-                    </label>
-                    <input
+                  <div className="space-y-1.5">
+                    <Label>Capacity</Label>
+                    <Input
                       type="number"
                       value={editingBatch.capacity}
                       onChange={(e) => setEditingBatch({ ...editingBatch, capacity: e.target.value })}
-                      className="input-text"
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-[12.5px] font-semibold mb-1">
-                    Status
-                  </label>
-                  <select
-                    value={editingBatch.status}
-                    onChange={(e) => setEditingBatch({ ...editingBatch, status: e.target.value })}
-                    className="select-input"
+                <div className="space-y-1.5">
+                  <Label>Status</Label>
+                  <Select
+                    value={editingBatch.status || "upcoming"}
+                    onValueChange={(val) => setEditingBatch({ ...editingBatch, status: val })}
                   >
-                    <option value="upcoming">Upcoming</option>
-                    <option value="active">Active</option>
-                    <option value="completed">Completed</option>
-                    <option value="cancelled">Cancelled</option>
-                  </select>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="upcoming">Upcoming</SelectItem>
+                      <SelectItem value="active">Active</SelectItem>
+                      <SelectItem value="completed">Completed</SelectItem>
+                      <SelectItem value="cancelled">Cancelled</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
 
-                <div>
-                  <label className="block text-[12.5px] font-semibold mb-1">
-                    Zoom Link
-                  </label>
-                  <input
+                <div className="space-y-1.5">
+                  <Label>Zoom Link</Label>
+                  <Input
                     type="url"
                     value={editingBatch.zoomLink || ""}
                     onChange={(e) => setEditingBatch({ ...editingBatch, zoomLink: e.target.value })}
-                    className="input-text"
                   />
                 </div>
 
-                <div>
-                  <label className="block text-[12.5px] font-semibold mb-1">
-                    WhatsApp Group Invite Link (Unlocked After Payment)
-                  </label>
-                  <input
+                <div className="space-y-1.5">
+                  <Label>WhatsApp Group Invite Link (Unlocked After Payment)</Label>
+                  <Input
                     type="url"
                     value={editingBatch.whatsappGroupLink || ""}
                     onChange={(e) => setEditingBatch({ ...editingBatch, whatsappGroupLink: e.target.value })}
                     placeholder="https://chat.whatsapp.com/..."
-                    className="input-text"
                   />
-                  <p className="text-[11px] text-[#5C665F] mt-1">
+                  <p className="text-[11px] text-muted-foreground">
                     Tip: Turn ON &ldquo;Approve New Members&rdquo; in WhatsApp Group Settings so only paid students are approved.
                   </p>
                 </div>
               </div>
 
-              <div className="border-t border-[#E2DDD2] p-4 flex justify-end gap-2.5">
-                <button type="button" onClick={() => setEditingBatch(null)} className="btn-secondary">
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setEditingBatch(null)}>
                   Cancel
-                </button>
-                <button type="submit" className="btn-primary">
-                  Save Changes
-                </button>
-              </div>
+                </Button>
+                <Button type="submit">Save Changes</Button>
+              </DialogFooter>
             </form>
-          </div>
-        </div>
-      )}
+          )}
+        </DialogContent>
+      </Dialog>
 
-      {/* MODAL 5: ADD NEW SECTION TO MONGODB COLLECTION */}
-      {isCreatingSection && (
-        <div className="modal-overlay" onClick={() => setIsCreatingSection(false)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <form onSubmit={handleCreateSection}>
-              <div className="flex items-center justify-between border-b border-[#E2DDD2] p-5">
-                <div>
-                  <h3 className="font-serif text-xl font-bold text-[#1C3325]">
-                    Add New Section / Discipline
-                  </h3>
-                  <p className="text-[12px] text-[#5C665F]">
-                    Create a new discipline in the MongoDB sections collection.
-                  </p>
-                </div>
-                <button type="button" onClick={() => setIsCreatingSection(false)} className="btn-icon">
-                  <span className="material-symbols-outlined">close</span>
-                </button>
-              </div>
+      {/* MODAL 5: ADD NEW SECTION TO MONGODB COLLECTION (Radix Dialog) */}
+      <Dialog open={isCreatingSection} onOpenChange={setIsCreatingSection}>
+        <DialogContent className="max-w-xl">
+          <form onSubmit={handleCreateSection} className="overflow-y-auto max-h-[82vh]">
+            <DialogHeader>
+              <DialogTitle>Add New Section / Discipline</DialogTitle>
+              <DialogDescription>
+                Create a new discipline in the MongoDB sections collection.
+              </DialogDescription>
+            </DialogHeader>
 
-              <div className="p-5 space-y-3.5">
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[12.5px] font-semibold mb-1">
-                      Section Name (English) *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={newSectionForm.name}
-                      onChange={(e) => setNewSectionForm({ ...newSectionForm, name: e.target.value })}
-                      placeholder="e.g. Classical Dance"
-                      className="input-text"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[12.5px] font-semibold mb-1">
-                      Section Name (Kannada) *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={newSectionForm.nameKn}
-                      onChange={(e) => setNewSectionForm({ ...newSectionForm, nameKn: e.target.value })}
-                      placeholder="e.g. ಶಾಸ್ತ್ರೀಯ ನೃತ್ಯ"
-                      className="input-text"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[12.5px] font-semibold mb-1">
-                      Emoji Icon
-                    </label>
-                    <input
-                      type="text"
-                      value={newSectionForm.emoji}
-                      onChange={(e) => setNewSectionForm({ ...newSectionForm, emoji: e.target.value })}
-                      placeholder="e.g. 💃"
-                      className="input-text"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[12.5px] font-semibold mb-1">
-                      Badge / Tag
-                    </label>
-                    <input
-                      type="text"
-                      value={newSectionForm.badge}
-                      onChange={(e) => setNewSectionForm({ ...newSectionForm, badge: e.target.value })}
-                      placeholder="e.g. Heritage Lineage"
-                      className="input-text"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[12.5px] font-semibold mb-1">
-                    Tagline (English)
-                  </label>
-                  <input
+            <div className="p-6 space-y-3.5">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label>Section Name (English) *</Label>
+                  <Input
                     type="text"
-                    value={newSectionForm.tagline}
-                    onChange={(e) => setNewSectionForm({ ...newSectionForm, tagline: e.target.value })}
-                    placeholder="e.g. Bharatanatyam, contemporary flow and temple movement"
-                    className="input-text"
+                    required
+                    value={newSectionForm.name}
+                    onChange={(e) => setNewSectionForm({ ...newSectionForm, name: e.target.value })}
+                    placeholder="e.g. Classical Dance"
                   />
                 </div>
-
-                <div>
-                  <label className="block text-[12.5px] font-semibold mb-1">
-                    Tagline (Kannada)
-                  </label>
-                  <input
+                <div className="space-y-1.5">
+                  <Label>Section Name (Kannada) *</Label>
+                  <Input
                     type="text"
-                    value={newSectionForm.taglineKn}
-                    onChange={(e) => setNewSectionForm({ ...newSectionForm, taglineKn: e.target.value })}
-                    placeholder="e.g. ಭರತನಾಟ್ಯ ಮತ್ತು ಸಾಂಪ್ರದಾಯಿಕ ದೇವಾಲಯ ನೃತ್ಯ"
-                    className="input-text"
+                    required
+                    value={newSectionForm.nameKn}
+                    onChange={(e) => setNewSectionForm({ ...newSectionForm, nameKn: e.target.value })}
+                    placeholder="e.g. ಶಾಸ್ತ್ರೀಯ ನೃತ್ಯ"
                   />
                 </div>
               </div>
 
-              <div className="border-t border-[#E2DDD2] p-4 flex justify-end gap-2.5">
-                <button type="button" onClick={() => setIsCreatingSection(false)} className="btn-secondary">
-                  Cancel
-                </button>
-                <button type="submit" className="btn-primary">
-                  Save to Collection
-                </button>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label>Emoji Icon</Label>
+                  <Input
+                    type="text"
+                    value={newSectionForm.emoji}
+                    onChange={(e) => setNewSectionForm({ ...newSectionForm, emoji: e.target.value })}
+                    placeholder="e.g. 💃"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Badge / Tag</Label>
+                  <Input
+                    type="text"
+                    value={newSectionForm.badge}
+                    onChange={(e) => setNewSectionForm({ ...newSectionForm, badge: e.target.value })}
+                    placeholder="e.g. Heritage Lineage"
+                  />
+                </div>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+
+              <div className="space-y-1.5">
+                <Label>Tagline (English)</Label>
+                <Input
+                  type="text"
+                  value={newSectionForm.tagline}
+                  onChange={(e) => setNewSectionForm({ ...newSectionForm, tagline: e.target.value })}
+                  placeholder="e.g. Bharatanatyam, contemporary flow and temple movement"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label>Tagline (Kannada)</Label>
+                <Input
+                  type="text"
+                  value={newSectionForm.taglineKn}
+                  onChange={(e) => setNewSectionForm({ ...newSectionForm, taglineKn: e.target.value })}
+                  placeholder="e.g. ಭರತನಾಟ್ಯ ಮತ್ತು ಸಾಂಪ್ರದಾಯಿಕ ದೇವಾಲಯ ನೃತ್ಯ"
+                />
+              </div>
+            </div>
+
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setIsCreatingSection(false)}>
+                Cancel
+              </Button>
+              <Button type="submit">Save to Collection</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

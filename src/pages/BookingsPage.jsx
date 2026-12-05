@@ -1,6 +1,27 @@
 import React, { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { CustomSelect } from "../components/common/CustomSelect";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from "@/components/ui/dialog";
 
 export const BookingsPage = () => {
   const {
@@ -71,6 +92,10 @@ export const BookingsPage = () => {
     );
   };
 
+  const paidFiltered = filteredRegistrations.filter((r) => r.paymentStatus === "completed");
+  const pendingFiltered = filteredRegistrations.filter((r) => r.paymentStatus !== "completed");
+  const paidRevenueTotal = paidFiltered.reduce((sum, r) => sum + (r.amount || 0), 0);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -82,29 +107,36 @@ export const BookingsPage = () => {
             Search by student, check who booked which slot, view original vs rescheduled timing, and manage WhatsApp communication.
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="success" className="px-3 py-1.5 text-[12px]">
+            Paid Revenue: ₹{paidRevenueTotal.toLocaleString("en-IN")} ({paidFiltered.length} Paid)
+          </Badge>
+          <Badge variant="warning" className="px-3 py-1.5 text-[12px]">
+            Pending: {pendingFiltered.length} (Excluded from Revenue)
+          </Badge>
+        </div>
       </div>
 
       {/* Filters Bar */}
-      <div className="rounded-2xl border border-[#E2DDD2] bg-white p-4 shadow-xs grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+      <Card className="p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
         {/* Search */}
-        <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5C665F] mb-1">
+        <div className="space-y-1">
+          <Label className="block text-[11px] uppercase tracking-wider text-muted-foreground">
             Search Students
-          </label>
-          <input
+          </Label>
+          <Input
             type="text"
             placeholder="Name, Phone, Email, Booking ID..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="input-text"
           />
         </div>
 
         {/* Filter by Slot */}
-        <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5C665F] mb-1">
+        <div className="space-y-1">
+          <Label className="block text-[11px] uppercase tracking-wider text-muted-foreground">
             Filter by Time Slot
-          </label>
+          </Label>
           <CustomSelect
             value={slotFilter}
             onChange={(e) => setSlotFilter(e.target.value)}
@@ -113,10 +145,10 @@ export const BookingsPage = () => {
         </div>
 
         {/* Filter by Payment */}
-        <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5C665F] mb-1">
+        <div className="space-y-1">
+          <Label className="block text-[11px] uppercase tracking-wider text-muted-foreground">
             Payment Status
-          </label>
+          </Label>
           <CustomSelect
             value={paymentFilter}
             onChange={(e) => setPaymentFilter(e.target.value)}
@@ -127,163 +159,159 @@ export const BookingsPage = () => {
             ]}
           />
         </div>
-      </div>
+      </Card>
 
       {/* Table */}
-      <div className="admin-table-container">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Booking ID</th>
-              <th>Student Details</th>
-              <th>WhatsApp & Contact</th>
-              <th>Active Slot</th>
-              <th>Timing History</th>
-              <th>Amount & Pay</th>
-              <th>Consent Audit</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredRegistrations.length === 0 ? (
-              <tr>
-                <td colSpan={8} className="text-center py-10 text-[#5C665F]">
-                  No bookings matching current filters.
-                </td>
-              </tr>
-            ) : (
-              filteredRegistrations.map((reg) => (
-                <tr key={reg._id || reg.bookingId}>
-                  <td>
-                    <span className="badge badge-neutral font-mono font-bold">
-                      {reg.bookingId}
-                    </span>
-                  </td>
-                  <td>
-                    <div className="font-bold text-[#1C3325]">{reg.fullName}</div>
-                    <div className="flex gap-1 mt-1">
-                      <span className="badge badge-neutral text-[10px]">
-                        {reg.healthNotes || "beginner"}
-                      </span>
-                      <span className="badge badge-neutral text-[10px]">
-                        {reg.languagePref || "both"}
-                      </span>
-                    </div>
-                  </td>
-                  <td>
-                    <a
-                      href={`https://wa.me/91${reg.whatsapp.replace(/\D/g, "").slice(-10)}?text=Namaskara%20${encodeURIComponent(reg.fullName)}%2C%20greetings%20from%20Shash%20Studios%20Mysuru.`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-[#0E6848] text-[12.5px] hover:underline"
-                    >
-                      <span className="material-symbols-outlined text-[16px]">chat</span>
-                      +91 {reg.whatsapp.slice(-10)}
-                    </a>
-                    <div className="text-[11px] text-[#5C665F]">{reg.email}</div>
-                  </td>
-                  <td>
-                    <div className="font-bold text-[13px]">{reg.slot}</div>
-                    <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
-                      <span className="text-[11px] text-[#5C665F]">{reg.workshopTitle}</span>
-                      {reg.registrationType === "special_event" && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-[#FEF3D6] text-[#9E4E20] text-[9.5px] font-extrabold uppercase tracking-wide">
-                          ✦ Special Event
-                        </span>
-                      )}
-                    </div>
-                  </td>
-                  <td>
-                    {reg.rescheduleHistory && reg.rescheduleHistory.length > 0 ? (
-                      <div className="text-[11.5px]">
-                        <span className="badge badge-warning text-[10px]">
-                          Rescheduled
-                        </span>
-                        <div className="text-[#5C665F] mt-0.5 text-[11px]">
-                          Was: {reg.rescheduleHistory[0].fromSlotTime}
-                        </div>
-                      </div>
-                    ) : (
-                      <span className="text-[11.5px] text-[#5C665F]">Original Slot</span>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Booking ID</TableHead>
+            <TableHead>Student Details</TableHead>
+            <TableHead>WhatsApp &amp; Contact</TableHead>
+            <TableHead>Active Slot</TableHead>
+            <TableHead>Timing History</TableHead>
+            <TableHead>Amount &amp; Pay</TableHead>
+            <TableHead>Consent Audit</TableHead>
+            <TableHead>Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {filteredRegistrations.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={8} className="text-center py-10 text-muted-foreground">
+                No bookings matching current filters.
+              </TableCell>
+            </TableRow>
+          ) : (
+            filteredRegistrations.map((reg) => (
+              <TableRow key={reg._id || reg.bookingId}>
+                <TableCell>
+                  <Badge variant="secondary" className="font-mono">
+                    {reg.bookingId}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <div className="font-bold text-primary">{reg.fullName}</div>
+                  <div className="flex gap-1 mt-1">
+                    <Badge variant="secondary" className="text-[10px]">
+                      {reg.healthNotes || "beginner"}
+                    </Badge>
+                    <Badge variant="secondary" className="text-[10px]">
+                      {reg.languagePref || "both"}
+                    </Badge>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <a
+                    href={`https://wa.me/91${String(reg.whatsapp || "").replace(/\D/g, "").slice(-10)}?text=Namaskara%20${encodeURIComponent(reg.fullName)}%2C%20greetings%20from%20Shash%20Studios%20Mysuru.`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-semibold text-[#0E6848] text-[12.5px] hover:underline"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">chat</span>
+                    +91 {String(reg.whatsapp || "").slice(-10)}
+                  </a>
+                  <div className="text-[11px] text-muted-foreground">{reg.email}</div>
+                </TableCell>
+                <TableCell>
+                  <div className="font-bold text-[13px]">{reg.slot}</div>
+                  <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+                    <span className="text-[11px] text-muted-foreground">{reg.workshopTitle}</span>
+                    {reg.registrationType === "special_event" && (
+                      <Badge variant="warning" className="text-[9.5px] uppercase tracking-wide px-1.5 py-0">
+                        ✦ Special Event
+                      </Badge>
                     )}
-                  </td>
-                  <td>
-                    <div className="font-bold">₹{reg.amount}</div>
-                    <button
-                      onClick={() => handleTogglePayment(reg)}
-                      className={`badge cursor-pointer mt-1 ${
-                        reg.paymentStatus === "completed"
-                          ? "badge-success"
-                          : "badge-warning"
-                      }`}
-                      title="Click to toggle payment status"
-                    >
+                  </div>
+                </TableCell>
+                <TableCell>
+                  {reg.rescheduleHistory && reg.rescheduleHistory.length > 0 ? (
+                    <div className="text-[11.5px]">
+                      <Badge variant="warning" className="text-[10px]">
+                        Rescheduled
+                      </Badge>
+                      <div className="text-muted-foreground mt-0.5 text-[11px]">
+                        Was: {reg.rescheduleHistory[0].fromSlotTime}
+                      </div>
+                    </div>
+                  ) : (
+                    <span className="text-[11.5px] text-muted-foreground">Original Slot</span>
+                  )}
+                </TableCell>
+                <TableCell>
+                  <div className="font-bold">₹{reg.amount}</div>
+                  <button
+                    type="button"
+                    onClick={() => handleTogglePayment(reg)}
+                    className="mt-1 cursor-pointer"
+                    title="Click to toggle payment status"
+                  >
+                    <Badge variant={reg.paymentStatus === "completed" ? "success" : "warning"}>
                       {reg.paymentStatus.toUpperCase()}
-                    </button>
-                  </td>
-                  <td>
-                    <div className="flex items-center gap-1 text-[11.5px]">
-                      <span
-                        className="material-symbols-outlined text-[16px]"
-                        style={{ color: reg.consentGiven ? "#0E6848" : "#B42318" }}
-                      >
-                        {reg.consentGiven ? "check_box" : "check_box_outline_blank"}
-                      </span>
-                      <span>{reg.consentGiven ? "Granted" : "Pending"}</span>
-                    </div>
-                    <div className="text-[10px] text-[#5C665F] mt-0.5">
-                      {new Date(reg.consentTimestamp || reg.createdAt).toLocaleDateString()}
-                    </div>
-                  </td>
-                  <td>
-                    <button
-                      onClick={() => {
-                        setReschedulingStudent(reg);
-                        setRescheduleStudentForm({
-                          newSlotTime: reg.slot,
-                          reason: "Student requested slot change"
-                        });
-                      }}
-                      className="btn-secondary text-[11.5px] py-1.5 px-3 cursor-pointer"
+                    </Badge>
+                  </button>
+                </TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-1 text-[11.5px]">
+                    <span
+                      className="material-symbols-outlined text-[16px]"
+                      style={{ color: reg.consentGiven ? "#0E6848" : "#B42318" }}
                     >
-                      <span className="material-symbols-outlined text-[15px]">swap_horiz</span>
-                      Change Slot
-                    </button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+                      {reg.consentGiven ? "check_box" : "check_box_outline_blank"}
+                    </span>
+                    <span>{reg.consentGiven ? "Granted" : "Pending"}</span>
+                  </div>
+                  <div className="text-[10px] text-muted-foreground mt-0.5">
+                    {new Date(reg.consentTimestamp || reg.createdAt).toLocaleDateString()}
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="rounded-full"
+                    onClick={() => {
+                      setReschedulingStudent(reg);
+                      setRescheduleStudentForm({
+                        newSlotTime: reg.slot,
+                        reason: "Student requested slot change"
+                      });
+                    }}
+                  >
+                    <span className="material-symbols-outlined text-[15px]">swap_horiz</span>
+                    <span>Change Slot</span>
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
 
-      {/* RESCHEDULE INDIVIDUAL STUDENT MODAL */}
-      {reschedulingStudent && (
-        <div className="modal-overlay" onClick={() => setReschedulingStudent(null)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+      {/* RESCHEDULE INDIVIDUAL STUDENT MODAL (Radix Dialog) */}
+      <Dialog
+        open={Boolean(reschedulingStudent)}
+        onOpenChange={(open) => !open && setReschedulingStudent(null)}
+      >
+        <DialogContent className="max-w-lg">
+          {reschedulingStudent && (
             <form onSubmit={handleExecuteStudentReschedule}>
-              <div className="flex items-center justify-between border-b border-[#E2DDD2] p-5">
-                <div>
-                  <h3 className="font-serif text-xl font-bold text-[#1C3325]">
-                    Move Student to Another Slot
-                  </h3>
-                  <p className="text-[12px] text-[#5C665F]">
-                    Student: <strong>{reschedulingStudent.fullName}</strong> ({reschedulingStudent.bookingId})
-                  </p>
-                </div>
-                <button type="button" onClick={() => setReschedulingStudent(null)} className="btn-icon">
-                  <span className="material-symbols-outlined">close</span>
-                </button>
-              </div>
+              <DialogHeader>
+                <DialogTitle>Move Student to Another Slot</DialogTitle>
+                <DialogDescription>
+                  Student: <strong>{reschedulingStudent.fullName}</strong> ({reschedulingStudent.bookingId})
+                </DialogDescription>
+              </DialogHeader>
 
-              <div className="p-5 space-y-4">
-                <div>
-                  <label className="block text-[12.5px] font-semibold mb-1">
-                    Select New Time Slot *
-                  </label>
+              <div className="p-6 space-y-4">
+                <div className="space-y-1.5">
+                  <Label>Select New Time Slot *</Label>
                   <CustomSelect
                     value={rescheduleStudentForm.newSlotTime}
-                    onChange={(e) => setRescheduleStudentForm({ ...rescheduleStudentForm, newSlotTime: e.target.value })}
+                    onChange={(e) =>
+                      setRescheduleStudentForm({ ...rescheduleStudentForm, newSlotTime: e.target.value })
+                    }
                     options={[
                       { value: "5:30 AM – 6:30 AM IST", label: "5:30 AM – 6:30 AM IST (Morning 1)", emoji: "🌅" },
                       { value: "6:30 AM – 7:30 AM IST", label: "6:30 AM – 7:30 AM IST (Morning 2)", emoji: "☀️" },
@@ -293,33 +321,30 @@ export const BookingsPage = () => {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-[12.5px] font-semibold mb-1">
-                    Reason for Slot Transfer *
-                  </label>
-                  <input
+                <div className="space-y-1.5">
+                  <Label>Reason for Slot Transfer *</Label>
+                  <Input
                     type="text"
                     required
                     value={rescheduleStudentForm.reason}
-                    onChange={(e) => setRescheduleStudentForm({ ...rescheduleStudentForm, reason: e.target.value })}
+                    onChange={(e) =>
+                      setRescheduleStudentForm({ ...rescheduleStudentForm, reason: e.target.value })
+                    }
                     placeholder="e.g. Student requested later batch due to office shift"
-                    className="input-text"
                   />
                 </div>
               </div>
 
-              <div className="border-t border-[#E2DDD2] p-4 flex justify-end gap-2.5">
-                <button type="button" onClick={() => setReschedulingStudent(null)} className="btn-secondary">
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setReschedulingStudent(null)}>
                   Cancel
-                </button>
-                <button type="submit" className="btn-primary">
-                  Update Student Slot
-                </button>
-              </div>
+                </Button>
+                <Button type="submit">Update Student Slot</Button>
+              </DialogFooter>
             </form>
-          </div>
-        </div>
-      )}
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

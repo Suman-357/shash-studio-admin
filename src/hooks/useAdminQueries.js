@@ -41,10 +41,11 @@ export const useBatchDetailQuery = (batchId) => {
 
 // 3. Registrations Query
 export const useRegistrationsQuery = (params = {}) => {
+  const mergedParams = { limit: 1000, ...params };
   return useQuery({
-    queryKey: [...QUERY_KEYS.REGISTRATIONS, params],
+    queryKey: [...QUERY_KEYS.REGISTRATIONS, mergedParams],
     queryFn: async () => {
-      const res = await axiosInstance.get("/registrations", { params });
+      const res = await axiosInstance.get("/registrations", { params: mergedParams });
       const list = res.data?.registrations || res.data;
       return Array.isArray(list) ? list : [];
     }

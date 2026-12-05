@@ -1,5 +1,7 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import logo from "../../assets/logo.png";
 
 export const Sidebar = ({
@@ -42,12 +44,15 @@ export const Sidebar = ({
         </div>
 
         {/* Mobile close button */}
-        <button
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
           onClick={() => setIsSidebarOpen(false)}
-          className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2DDD2] text-[#1C3325] md:hidden cursor-pointer"
+          className="h-8 w-8 md:hidden"
         >
           <span className="material-symbols-outlined text-[20px]">close</span>
-        </button>
+        </Button>
       </div>
 
       {/* Navigation List */}
@@ -92,15 +97,16 @@ export const Sidebar = ({
                   </div>
 
                   {isSidebarOpen && item.count !== undefined && (
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold shrink-0 transition-colors ${
+                    <Badge
+                      variant="secondary"
+                      className={`shrink-0 transition-colors ${
                         isActive
-                          ? "!bg-white/25 !text-white"
+                          ? "!bg-white/25 !text-white border-transparent"
                           : "bg-[#EDE8DE] text-[#1C3325] group-hover:bg-white"
                       }`}
                     >
                       {item.count}
-                    </span>
+                    </Badge>
                   )}
                 </>
               )}
@@ -127,15 +133,18 @@ export const Sidebar = ({
           </div>
         )}
 
-        <button
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
           onClick={() => setIsSidebarOpen((prev) => !prev)}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[#E2DDD2] bg-white py-2 text-[12px] font-semibold text-[#5C665F] hover:bg-[#FAF8F2] hover:text-[#131A15] transition-colors cursor-pointer"
+          className="mt-3 w-full text-[12px] text-muted-foreground hover:text-foreground"
         >
           <span className="material-symbols-outlined text-[18px]">
             {isSidebarOpen ? "chevron_left" : "chevron_right"}
           </span>
           {isSidebarOpen && <span>Collapse Sidebar</span>}
-        </button>
+        </Button>
       </div>
     </aside>
   );
