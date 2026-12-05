@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useOutletContext } from "react-router-dom";
+import { PlusCircle, Sparkles, Users, Pencil, Trash2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -243,7 +244,7 @@ export const SpecialEventsPage = () => {
           size="lg"
           className="self-start sm:self-auto"
         >
-          <span className="material-symbols-outlined text-[18px]">add_circle</span>
+          <PlusCircle className="h-4 w-4" />
           <span>Create Special Event</span>
         </Button>
       </div>
@@ -251,7 +252,7 @@ export const SpecialEventsPage = () => {
       {/* Special Events Grid */}
       {specialEvents.length === 0 ? (
         <Card className="p-10 text-center space-y-3">
-          <span className="material-symbols-outlined text-[40px] text-accent">celebration</span>
+          <Sparkles className="h-10 w-10 text-accent mx-auto" />
           <h3 className="text-lg font-bold text-primary">No Special Events Yet</h3>
           <p className="text-[13px] text-muted-foreground max-w-md mx-auto">
             Create your first special event or challenge batch so visitors can register and pay directly on the homepage.
@@ -374,7 +375,7 @@ export const SpecialEventsPage = () => {
                     size="sm"
                     onClick={() => setViewingRosterEvent({ ...ev, participants })}
                   >
-                    <span className="material-symbols-outlined text-[16px]">groups</span>
+                    <Users className="h-4 w-4" />
                     <span>View Roster ({participants.length})</span>
                   </Button>
 
@@ -385,7 +386,7 @@ export const SpecialEventsPage = () => {
                       size="sm"
                       onClick={() => openEditModal(ev)}
                     >
-                      <span className="material-symbols-outlined text-[15px]">edit</span>
+                      <Pencil className="h-3.5 w-3.5" />
                       <span>Edit Fee / Details</span>
                     </Button>
                     <Button
@@ -396,7 +397,7 @@ export const SpecialEventsPage = () => {
                       onClick={() => handleDelete(ev)}
                       title="Delete or Deactivate"
                     >
-                      <span className="material-symbols-outlined text-[15px]">delete</span>
+                      <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>

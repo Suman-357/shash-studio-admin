@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useOutletContext } from "react-router-dom";
+import { MessageCircle, CheckSquare, Square, ArrowLeftRight } from "lucide-react";
 import { CustomSelect } from "../components/common/CustomSelect";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -208,7 +209,7 @@ export const BookingsPage = () => {
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 font-semibold text-[#0E6848] text-[12.5px] hover:underline"
                   >
-                    <span className="material-symbols-outlined text-[16px]">chat</span>
+                    <MessageCircle className="h-4 w-4 shrink-0" />
                     +91 {String(reg.whatsapp || "").slice(-10)}
                   </a>
                   <div className="text-[11px] text-muted-foreground">{reg.email}</div>
@@ -253,12 +254,11 @@ export const BookingsPage = () => {
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-1 text-[11.5px]">
-                    <span
-                      className="material-symbols-outlined text-[16px]"
-                      style={{ color: reg.consentGiven ? "#0E6848" : "#B42318" }}
-                    >
-                      {reg.consentGiven ? "check_box" : "check_box_outline_blank"}
-                    </span>
+                    {reg.consentGiven ? (
+                      <CheckSquare className="h-4 w-4 text-[#0E6848] shrink-0" />
+                    ) : (
+                      <Square className="h-4 w-4 text-[#B42318] shrink-0" />
+                    )}
                     <span>{reg.consentGiven ? "Granted" : "Pending"}</span>
                   </div>
                   <div className="text-[10px] text-muted-foreground mt-0.5">
@@ -279,7 +279,7 @@ export const BookingsPage = () => {
                       });
                     }}
                   >
-                    <span className="material-symbols-outlined text-[15px]">swap_horiz</span>
+                    <ArrowLeftRight className="h-3.5 w-3.5" />
                     <span>Change Slot</span>
                   </Button>
                 </TableCell>

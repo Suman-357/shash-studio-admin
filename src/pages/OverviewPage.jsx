@@ -1,5 +1,17 @@
 import React, { useState } from "react";
 import { useOutletContext, Link } from "react-router-dom";
+import {
+  PlusCircle,
+  Banknote,
+  UserCheck,
+  TrendingUp,
+  Flower2,
+  CalendarCog,
+  AlarmClock,
+  Users,
+  Pencil,
+  MessageCircle
+} from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -49,7 +61,7 @@ export const OverviewPage = () => {
               to="/batches"
               className="rounded-full bg-[#C26D38] hover:bg-[#E0854E] text-white px-5 py-2.5 font-bold text-[13px] shadow-md transition-all flex items-center gap-2"
             >
-              <span className="material-symbols-outlined text-[18px]">add_circle</span>
+              <PlusCircle className="h-4 w-4" />
               <span>Manage Batches</span>
             </Link>
           </div>
@@ -70,7 +82,7 @@ export const OverviewPage = () => {
               </h3>
             </div>
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E3F5EE] text-[#0E6848]">
-              <span className="material-symbols-outlined text-[24px]">payments</span>
+              <Banknote className="h-5 w-5" />
             </span>
           </div>
           <p className="text-[11.5px] text-muted-foreground pt-2 border-t border-border/50">
@@ -90,7 +102,7 @@ export const OverviewPage = () => {
               </h3>
             </div>
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E0F2FE] text-[#0369A1]">
-              <span className="material-symbols-outlined text-[24px]">person_check</span>
+              <UserCheck className="h-5 w-5" />
             </span>
           </div>
           <p className="text-[11.5px] text-muted-foreground pt-2 border-t border-border/50">
@@ -116,7 +128,7 @@ export const OverviewPage = () => {
               </div>
             </div>
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FEF3D6] text-[#945B09]">
-              <span className="material-symbols-outlined text-[24px]">monitoring</span>
+              <TrendingUp className="h-5 w-5" />
             </span>
           </div>
           <p className="text-[11.5px] text-muted-foreground pt-2 border-t border-border/50">
@@ -136,7 +148,7 @@ export const OverviewPage = () => {
               </h3>
             </div>
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
-              <span className="material-symbols-outlined text-[24px]">spa</span>
+              <Flower2 className="h-5 w-5" />
             </span>
           </div>
           <p className="text-[11.5px] text-muted-foreground pt-2 border-t border-border/50">
@@ -160,7 +172,7 @@ export const OverviewPage = () => {
             to="/batches"
             className="inline-flex items-center gap-1.5 rounded-full border border-[#1C3325] bg-[#1C3325] px-4 py-2 text-[12.5px] font-bold text-white hover:bg-[#2D4A37] transition-colors"
           >
-            <span className="material-symbols-outlined text-[16px]">edit_calendar</span>
+            <CalendarCog className="h-4 w-4" />
             Manage Schedule
           </Link>
         </div>
@@ -207,9 +219,7 @@ export const OverviewPage = () => {
 
                   {/* Slot Time Box */}
                   <div className="mt-3 flex items-center gap-2 rounded-xl bg-white border border-[#E2DDD2] p-2.5">
-                    <span className="material-symbols-outlined text-[18px] text-[#C26D38]">
-                      alarm
-                    </span>
+                    <AlarmClock className="h-4 w-4 text-[#C26D38] shrink-0" />
                     <span className="text-[13px] font-bold text-[#131A15]">
                       {batch.slotTime}
                     </span>
@@ -240,9 +250,7 @@ export const OverviewPage = () => {
                     onClick={() => setViewingBatch(batch)}
                     className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#E2DDD2] bg-white py-2 text-[12px] font-bold text-[#1C3325] hover:bg-[#FAF8F2] hover:border-[#1C3325] transition-colors cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-[16px] text-[#0E6848]">
-                      group
-                    </span>
+                    <Users className="h-4 w-4 text-[#0E6848] shrink-0" />
                     <span>View Roster ({enrolledInSlot.length})</span>
                   </button>
                   <Link
@@ -250,7 +258,7 @@ export const OverviewPage = () => {
                     className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E2DDD2] bg-white text-[#1C3325] hover:bg-[#FAF8F2] hover:border-[#1C3325] transition-colors"
                     title="Edit batch settings"
                   >
-                    <span className="material-symbols-outlined text-[18px]">edit</span>
+                    <Pencil className="h-4 w-4" />
                   </Link>
                 </div>
               </div>
@@ -315,7 +323,7 @@ export const OverviewPage = () => {
                             rel="noreferrer"
                             title="Chat on WhatsApp"
                           >
-                            <span className="material-symbols-outlined text-[18px] text-[#0E6848]">chat</span>
+                            <MessageCircle className="h-4 w-4 text-[#0E6848]" />
                           </a>
                         </Button>
                       </div>

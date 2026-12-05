@@ -1,5 +1,14 @@
 import React, { useState } from "react";
 import { useOutletContext } from "react-router-dom";
+import {
+  FolderPlus,
+  PlusCircle,
+  AlarmClock,
+  Users,
+  Pencil,
+  RefreshCw,
+  MessageCircle
+} from "lucide-react";
 import { CustomSelect } from "../components/common/CustomSelect";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -170,7 +179,7 @@ export const BatchesPage = () => {
             size="lg"
             type="button"
           >
-            <span className="material-symbols-outlined text-[18px] text-accent">category</span>
+            <FolderPlus className="h-4 w-4 text-accent" />
             <span>+ Add Section</span>
           </Button>
           <Button
@@ -178,7 +187,7 @@ export const BatchesPage = () => {
             size="lg"
             type="button"
           >
-            <span className="material-symbols-outlined text-[18px]">add_circle</span>
+            <PlusCircle className="h-4 w-4" />
             <span>Add New Batch Slot</span>
           </Button>
         </div>
@@ -280,9 +289,7 @@ export const BatchesPage = () => {
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1.5 font-bold text-foreground">
-                      <span className="material-symbols-outlined text-[16px] text-accent">
-                        alarm
-                      </span>
+                      <AlarmClock className="h-4 w-4 text-accent shrink-0" />
                       <span>{b.slotTime}</span>
                     </div>
                     {b.rescheduleReason && (
@@ -316,7 +323,7 @@ export const BatchesPage = () => {
                         onClick={() => setViewingBatch(b)}
                         title="View enrolled students roster"
                       >
-                        <span className="material-symbols-outlined text-[18px]">group</span>
+                        <Users className="h-4 w-4" />
                       </Button>
                       <Button
                         type="button"
@@ -325,7 +332,7 @@ export const BatchesPage = () => {
                         onClick={() => setEditingBatch(b)}
                         title="Edit batch settings"
                       >
-                        <span className="material-symbols-outlined text-[18px]">edit</span>
+                        <Pencil className="h-4 w-4" />
                       </Button>
                       <Button
                         type="button"
@@ -337,7 +344,7 @@ export const BatchesPage = () => {
                         }}
                         title="Reschedule slot timing"
                       >
-                        <span className="material-symbols-outlined text-[18px]">update</span>
+                        <RefreshCw className="h-4 w-4" />
                       </Button>
                     </div>
                   </TableCell>
@@ -403,7 +410,7 @@ export const BatchesPage = () => {
                             rel="noreferrer"
                             title="Chat on WhatsApp"
                           >
-                            <span className="material-symbols-outlined text-[18px] text-[#0E6848]">chat</span>
+                            <MessageCircle className="h-4 w-4 text-[#0E6848]" />
                           </a>
                         </Button>
                       </div>

@@ -1,5 +1,16 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
+import {
+  LayoutDashboard,
+  Sparkles,
+  Clock,
+  Users,
+  ShoppingCart,
+  MessageSquare,
+  X,
+  ChevronLeft,
+  ChevronRight
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import logo from "../../assets/logo.png";
@@ -13,12 +24,12 @@ export const Sidebar = ({
   inquiriesCount = 0
 }) => {
   const navItems = [
-    { to: "/", label: "Executive Overview", icon: "dashboard", end: true },
-    { to: "/special-events", label: "Special Events", icon: "celebration", count: specialEventsCount },
-    { to: "/batches", label: "Batches & Time Slots", icon: "schedule", count: batchesCount },
-    { to: "/bookings", label: "Student Rosters", icon: "groups", count: bookingsCount },
-    { to: "/products", label: "Store & Equipment", icon: "shopping_cart" },
-    { to: "/inquiries", label: "Inbound Leads", icon: "forum", count: inquiriesCount }
+    { to: "/", label: "Executive Overview", icon: LayoutDashboard, end: true },
+    { to: "/special-events", label: "Special Events", icon: Sparkles, count: specialEventsCount },
+    { to: "/batches", label: "Batches & Time Slots", icon: Clock, count: batchesCount },
+    { to: "/bookings", label: "Student Rosters", icon: Users, count: bookingsCount },
+    { to: "/products", label: "Store & Equipment", icon: ShoppingCart },
+    { to: "/inquiries", label: "Inbound Leads", icon: MessageSquare, count: inquiriesCount }
   ];
 
   return (
@@ -51,13 +62,14 @@ export const Sidebar = ({
           onClick={() => setIsSidebarOpen(false)}
           className="h-8 w-8 md:hidden"
         >
-          <span className="material-symbols-outlined text-[20px]">close</span>
+          <X className="h-4 w-4" />
         </Button>
       </div>
 
       {/* Navigation List */}
       <nav className="flex-1 space-y-1.5 p-3 overflow-y-auto">
         {navItems.map((item) => {
+          const IconComponent = item.icon;
           return (
             <NavLink
               key={item.to}
@@ -77,14 +89,12 @@ export const Sidebar = ({
             >
               {({ isActive }) => (
                 <>
-                  <div className="flex items-center gap-3">
-                    <span
-                      className={`sidebar-icon material-symbols-outlined text-[21px] transition-transform group-hover:scale-110 ${
+                  <div className="flex items-center gap-3 min-w-0">
+                    <IconComponent
+                      className={`sidebar-icon h-[19px] w-[19px] shrink-0 transition-transform group-hover:scale-110 ${
                         isActive ? "!text-[#4ADE80]" : "text-[#5C665F] group-hover:!text-[#1C3325]"
                       }`}
-                    >
-                      {item.icon}
-                    </span>
+                    />
                     {isSidebarOpen && (
                       <span
                         className={`sidebar-label whitespace-nowrap transition-colors ${
@@ -140,9 +150,11 @@ export const Sidebar = ({
           onClick={() => setIsSidebarOpen((prev) => !prev)}
           className="mt-3 w-full text-[12px] text-muted-foreground hover:text-foreground"
         >
-          <span className="material-symbols-outlined text-[18px]">
-            {isSidebarOpen ? "chevron_left" : "chevron_right"}
-          </span>
+          {isSidebarOpen ? (
+            <ChevronLeft className="h-4 w-4" />
+          ) : (
+            <ChevronRight className="h-4 w-4" />
+          )}
           {isSidebarOpen && <span>Collapse Sidebar</span>}
         </Button>
       </div>

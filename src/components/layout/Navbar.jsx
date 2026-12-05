@@ -1,5 +1,6 @@
 import React from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { PanelLeftClose, Menu, RefreshCw, ExternalLink, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import logo from "../../assets/logo.png";
@@ -24,9 +25,7 @@ export const Navbar = ({ isSidebarOpen, setIsSidebarOpen, adminUser, onLogout })
           title={isSidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
           aria-label="Toggle Sidebar"
         >
-          <span className="material-symbols-outlined text-[22px]">
-            {isSidebarOpen ? "menu_open" : "menu"}
-          </span>
+          {isSidebarOpen ? <PanelLeftClose className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </Button>
 
         <div className="flex items-center gap-2.5">
@@ -59,9 +58,7 @@ export const Navbar = ({ isSidebarOpen, setIsSidebarOpen, adminUser, onLogout })
           className="rounded-full text-[12px]"
           title="Refresh real-time data from database"
         >
-          <span className="material-symbols-outlined text-[16px] text-[#2D4A37]">
-            refresh
-          </span>
+          <RefreshCw className="h-3.5 w-3.5 text-[#2D4A37]" />
           <span className="hidden md:inline">Sync Data</span>
         </Button>
 
@@ -73,9 +70,7 @@ export const Navbar = ({ isSidebarOpen, setIsSidebarOpen, adminUser, onLogout })
           className="rounded-full text-[12px] border border-border"
         >
           <a href="http://localhost:5173" target="_blank" rel="noreferrer">
-            <span className="material-symbols-outlined text-[16px] text-[#C26D38]">
-              open_in_new
-            </span>
+            <ExternalLink className="h-3.5 w-3.5 text-[#C26D38]" />
             <span className="hidden sm:inline">Student Site</span>
           </a>
         </Button>
@@ -105,7 +100,7 @@ export const Navbar = ({ isSidebarOpen, setIsSidebarOpen, adminUser, onLogout })
             className="rounded-full text-[12px]"
             title="Sign out of Admin Dashboard"
           >
-            <span className="material-symbols-outlined text-[16px]">logout</span>
+            <LogOut className="h-3.5 w-3.5" />
             <span className="hidden md:inline">Sign Out</span>
           </Button>
         )}

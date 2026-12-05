@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Outlet } from "react-router-dom";
+import { CheckCircle2 } from "lucide-react";
 import { Navbar } from "./Navbar";
 import { Sidebar } from "./Sidebar";
 import {
@@ -60,9 +61,7 @@ export const AdminLayout = ({ onLogout }) => {
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-5 right-5 z-50 flex items-center gap-3 rounded-2xl bg-[#1C3325] px-5 py-3.5 text-white shadow-2xl border border-white/20 animate-in fade-in slide-in-from-top-4 duration-300">
-          <span className="material-symbols-outlined text-[20px] text-[#7EE0B6]">
-            check_circle
-          </span>
+          <CheckCircle2 className="h-5 w-5 text-[#7EE0B6] shrink-0" />
           <span className="text-[13.5px] font-medium">{toastMessage}</span>
         </div>
       )}

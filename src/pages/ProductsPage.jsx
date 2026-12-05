@@ -1,6 +1,20 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useOutletContext } from "react-router-dom";
+import {
+  Plus,
+  Package,
+  Truck,
+  FileText,
+  FilePenLine,
+  Trash2,
+  ShoppingBag,
+  Tag,
+  SlidersHorizontal,
+  Info,
+  Palette,
+  Save
+} from "lucide-react";
 import { adminApi as api } from "../services/api";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -352,7 +366,7 @@ export const ProductsPage = () => {
               setIsAddingProduct(true);
             }}
           >
-            <span className="material-symbols-outlined text-[18px]">add</span>
+            <Plus className="h-4 w-4" />
             <span>Add New Product</span>
           </Button>
         </div>
@@ -362,14 +376,14 @@ export const ProductsPage = () => {
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList>
           <TabsTrigger value="products">
-            <span className="material-symbols-outlined text-[16px]">inventory_2</span>
+            <Package className="h-4 w-4" />
             <span>Store Products</span>
             <Badge variant="secondary" className="ml-1 font-mono text-[10px]">
               {products.length}
             </Badge>
           </TabsTrigger>
           <TabsTrigger value="orders">
-            <span className="material-symbols-outlined text-[16px]">local_shipping</span>
+            <Truck className="h-4 w-4" />
             <span>Customer Orders</span>
             <Badge variant="warning" className="ml-1 font-mono text-[10px]">
               {orders.length}
@@ -464,7 +478,7 @@ export const ProductsPage = () => {
                     <div className="p-2.5 rounded-xl bg-[#F6F4ED] border border-[#E2DDD2]/60 space-y-1">
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-[#1C3325] flex items-center gap-1">
-                          <span className="material-symbols-outlined text-[12px]">description</span>
+                          <FileText className="h-3 w-3" />
                           Description
                         </span>
                         {p.highlights && p.highlights.length > 0 && (
@@ -538,7 +552,7 @@ export const ProductsPage = () => {
                       onClick={() => handleOpenEdit(p)}
                       className="flex-1 text-[12px]"
                     >
-                      <span className="material-symbols-outlined text-[16px]">edit_note</span>
+                      <FilePenLine className="h-4 w-4" />
                       <span>Edit Details &amp; Description</span>
                     </Button>
 
@@ -554,7 +568,7 @@ export const ProductsPage = () => {
                       className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
                       title="Delete Product"
                     >
-                      <span className="material-symbols-outlined text-[16px]">delete</span>
+                      <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 </Card>
@@ -583,7 +597,7 @@ export const ProductsPage = () => {
               <div className="p-8 text-center text-[#5C665F]">Loading orders...</div>
             ) : orders.length === 0 ? (
               <div className="p-12 text-center space-y-2">
-                <span className="material-symbols-outlined text-4xl text-[#5C665F]/40">shopping_bag</span>
+                <ShoppingBag className="h-10 w-10 text-[#5C665F]/40 mx-auto" />
                 <p className="text-[14px] font-bold text-[#1C3325]">No product orders yet</p>
                 <p className="text-[12px] text-[#5C665F]">When customers purchase mats or props, their orders will appear here.</p>
               </div>
@@ -713,15 +727,15 @@ export const ProductsPage = () => {
             <Tabs value={formActiveTab} onValueChange={setFormActiveTab}>
               <TabsList className="bg-transparent border-0 p-0 gap-1.5 flex-wrap">
                 <TabsTrigger value="descriptions" className="text-[12.5px] gap-1.5 px-3.5 py-1.5">
-                  <span className="material-symbols-outlined text-[16px]">description</span>
+                  <FileText className="h-4 w-4" />
                   <span>Descriptions &amp; Story</span>
                 </TabsTrigger>
                 <TabsTrigger value="general" className="text-[12.5px] gap-1.5 px-3.5 py-1.5">
-                  <span className="material-symbols-outlined text-[16px]">sell</span>
+                  <Tag className="h-4 w-4" />
                   <span>Titles, Pricing &amp; Stock</span>
                 </TabsTrigger>
                 <TabsTrigger value="specs" className="text-[12.5px] gap-1.5 px-3.5 py-1.5">
-                  <span className="material-symbols-outlined text-[16px]">tune</span>
+                  <SlidersHorizontal className="h-4 w-4" />
                   <span>Colors, Image &amp; Specs</span>
                 </TabsTrigger>
               </TabsList>
@@ -735,7 +749,7 @@ export const ProductsPage = () => {
               {formActiveTab === "descriptions" && (
                 <div className="space-y-4">
                   <div className="p-3 rounded-xl bg-[#E3F5EE] border border-[#0E6848]/20 flex items-start gap-2.5">
-                    <span className="material-symbols-outlined text-[20px] text-[#0E6848] shrink-0 mt-0.5">info</span>
+                    <Info className="h-5 w-5 text-[#0E6848] shrink-0 mt-0.5" />
                     <p className="text-[12px] text-[#0E6848] leading-relaxed">
                       <strong>Where this appears:</strong> This detailed description is displayed to customers in the product popup modal, explaining craftsmanship, materials, Ashtanga benefits, and handloom origins.
                     </p>
@@ -1038,7 +1052,7 @@ export const ProductsPage = () => {
                         onClick={() => handleAddColorRow()}
                         className="h-8 text-[11.5px] border border-border"
                       >
-                        <span className="material-symbols-outlined text-[15px]">palette</span>
+                        <Palette className="h-3.5 w-3.5" />
                         <span>Add Color</span>
                       </Button>
                     </div>
@@ -1151,7 +1165,7 @@ export const ProductsPage = () => {
                         onClick={handleAddSpecRow}
                         className="h-8 text-[11.5px]"
                       >
-                        <span className="material-symbols-outlined text-[15px]">add</span>
+                        <Plus className="h-3.5 w-3.5" />
                         <span>Add Spec Row</span>
                       </Button>
                     </div>
@@ -1232,7 +1246,7 @@ export const ProductsPage = () => {
                     type="submit"
                     disabled={createProductMutation.isPending || updateProductMutation.isPending}
                   >
-                    <span className="material-symbols-outlined text-[16px]">save</span>
+                    <Save className="h-4 w-4" />
                     <span>
                       {createProductMutation.isPending || updateProductMutation.isPending
                         ? "Saving..."
