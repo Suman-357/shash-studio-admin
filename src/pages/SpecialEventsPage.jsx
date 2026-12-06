@@ -217,11 +217,23 @@ export const SpecialEventsPage = () => {
   };
 
   const getEventParticipants = (ev) => {
-    return registrations.filter(
+    const matched = registrations.filter(
       (r) =>
         (r.specialEventId && String(r.specialEventId) === String(ev._id)) ||
         (r.registrationType === "special_event" && r.workshopId === ev.slug)
     );
+    // Hide stale pending attempts for any participant who already completed payment
+    const paidPhones = new Set(
+      matched
+        .filter((r) => r.paymentStatus === "completed")
+        .map((r) => String(r.whatsapp || "").replace(/[^0-9]/g, "").slice(-10))
+        .filter(Boolean)
+    );
+    return matched.filter((r) => {
+      if (r.paymentStatus === "completed") return true;
+      const last10 = String(r.whatsapp || "").replace(/[^0-9]/g, "").slice(-10);
+      return !last10 || !paidPhones.has(last10);
+    });
   };
 
   const isSaving = createSpecialEventMutation.isPending || updateSpecialEventMutation.isPending;
