@@ -62,6 +62,7 @@ const EMPTY_FORM = {
 };
 
 const POSTER_PRESETS = [
+  { value: "weight-loss-3m", label: "3 Months Weight Loss Transformation" },
   { value: "challenge-21", label: "21-Day Yoga Challenge Poster" },
   { value: "challenge-batch-2", label: "21-Day Transformation Batch 2" },
   { value: "fit-and-flow", label: "Fit & Flow Poster" },
