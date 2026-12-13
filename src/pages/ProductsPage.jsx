@@ -16,6 +16,7 @@ import {
   Save
 } from "lucide-react";
 import { adminApi as api } from "../services/api";
+import { ImageUploadField } from "../components/common/ImageUploadField";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -1008,31 +1009,15 @@ export const ProductsPage = () => {
               {/* SUBTAB 3: IMAGE & SPECIFICATIONS */}
               {formActiveTab === "specs" && (
                 <div className="space-y-4">
-                  {/* Image URL & Preview */}
-                  <div className="space-y-1.5">
-                    <Label>Product Image Asset Path or Web URL *</Label>
-                    <div className="flex items-center gap-3">
-                      <Input
-                        type="text"
-                        required
-                        value={formData.image}
-                        onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                        className="flex-1 text-[12.5px] font-mono"
-                        placeholder="/src/assets/..."
-                      />
-                      <div className="w-14 h-14 rounded-xl border border-border overflow-hidden bg-neutral-100 shrink-0">
-                        <img
-                          src={resolveProductImage(formData.image, formData.slug)}
-                          alt="preview"
-                          className="w-full h-full object-cover"
-                          onError={(e) => {
-                            e.target.onerror = null;
-                            e.target.src = cottonMatImg;
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </div>
+                  {/* Image URL & Cloudflare R2 Upload */}
+                  <ImageUploadField
+                    label="Product Image (Upload to Cloudflare R2 or paste URL) *"
+                    value={formData.image}
+                    onChange={(url) => setFormData({ ...formData, image: url })}
+                    folder="products"
+                    previewSrc={resolveProductImage(formData.image, formData.slug)}
+                    required
+                  />
 
                   {/* Color Variants (Flipkart / Myntra / Amazon style swatches) */}
                   <div className="p-4 rounded-2xl bg-secondary/50 border border-border space-y-3">
@@ -1115,13 +1100,16 @@ export const ProductsPage = () => {
                               onChange={(e) => handleColorChange(idx, "name", e.target.value)}
                               className="w-36 sm:w-44 h-9 text-[12.5px] font-semibold"
                             />
-                            <Input
-                              type="text"
-                              placeholder="Optional image URL for this color"
-                              value={col.image || ""}
-                              onChange={(e) => handleColorChange(idx, "image", e.target.value)}
-                              className="flex-1 min-w-[140px] h-9 text-[12px] font-mono"
-                            />
+                            <div className="flex-1 min-w-[200px]">
+                              <ImageUploadField
+                                label=""
+                                compact
+                                folder="products"
+                                value={col.image || ""}
+                                onChange={(url) => handleColorChange(idx, "image", url)}
+                                placeholder="Upload or paste color image URL"
+                              />
+                            </div>
                             <label className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-primary shrink-0 cursor-pointer px-1">
                               <input
                                 type="checkbox"

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { PlusCircle, Sparkles, Users, Pencil, Trash2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { ImageUploadField } from "../components/common/ImageUploadField";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -56,6 +57,7 @@ const EMPTY_FORM = {
   zoomLink: "",
   whatsappGroupLink: "",
   image: "challenge-21",
+  gallery: [],
   status: "open",
   isFeatured: true,
   isActive: true
@@ -120,6 +122,13 @@ export const SpecialEventsPage = () => {
       zoomLink: ev.zoomLink || "",
       whatsappGroupLink: ev.whatsappGroupLink || "",
       image: ev.image || "challenge-21",
+      gallery: Array.isArray(ev.gallery)
+        ? ev.gallery.map((g) => ({
+            image: g.image || "",
+            label: g.label || "",
+            tag: g.tag || ""
+          }))
+        : [],
       status: ev.status || "open",
       isFeatured: Boolean(ev.isFeatured),
       isActive: ev.isActive !== false
@@ -181,6 +190,13 @@ export const SpecialEventsPage = () => {
       zoomLink: form.zoomLink.trim(),
       whatsappGroupLink: form.whatsappGroupLink.trim(),
       image: form.image.trim() || "challenge-21",
+      gallery: (form.gallery || [])
+        .filter((g) => g.image && g.image.trim())
+        .map((g) => ({
+          image: g.image.trim(),
+          label: (g.label || "").trim(),
+          tag: (g.tag || "").trim().toLowerCase()
+        })),
       status: form.status,
       isFeatured: Boolean(form.isFeatured),
       isActive: Boolean(form.isActive)
@@ -434,6 +450,135 @@ export const SpecialEventsPage = () => {
 
           <form onSubmit={handleSave} className="overflow-y-auto max-h-[75vh]">
             <div className="p-6 space-y-4">
+              <ImageUploadField
+                label="Event Poster Photo (Upload to Cloudflare R2 or pick a preset below)"
+                value={form.image}
+                onChange={(url) => setForm({ ...form, image: url })}
+                folder="special-events"
+                placeholder="Upload photo or select a preset below"
+              />
+
+              {/* Auto-Transition Gallery Photos (Before / After Slides) */}
+              <div className="p-4 rounded-2xl bg-secondary/50 border border-border space-y-3">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-primary block">
+                      Transition / Gallery Photos (Auto-Slides Every 3.2s)
+                    </span>
+                    <span className="text-[11px] text-muted-foreground">
+                      Add 2+ photos (e.g. Before &amp; After Transformation) to auto-transition on the event card.
+                    </span>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        gallery: [
+                          ...(prev.gallery || []),
+                          {
+                            image: "",
+                            label: (prev.gallery || []).length === 0 ? "Before" : "After Transformation",
+                            tag: (prev.gallery || []).length === 0 ? "before" : "after"
+                          }
+                        ]
+                      }))
+                    }
+                    className="h-8 text-[11.5px] border border-border"
+                  >
+                    <PlusCircle className="h-3.5 w-3.5" />
+                    <span>Add Transition Photo</span>
+                  </Button>
+                </div>
+
+                {(form.gallery || []).length === 0 ? (
+                  <p className="text-[11.5px] text-muted-foreground italic">
+                    No transition slides added (uses the single Event Poster Photo above).
+                  </p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {(form.gallery || []).map((slide, idx) => (
+                      <div
+                        key={idx}
+                        className="p-3 rounded-xl bg-white border border-border space-y-2"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                            Slide {idx + 1}
+                          </span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() =>
+                              setForm((prev) => ({
+                                ...prev,
+                                gallery: (prev.gallery || []).filter((_, i) => i !== idx)
+                              }))
+                            }
+                            className="h-7 px-2 text-xs text-destructive hover:bg-red-50"
+                          >
+                            Remove
+                          </Button>
+                        </div>
+
+                        <ImageUploadField
+                          label=""
+                          compact
+                          folder="special-events"
+                          value={slide.image || ""}
+                          onChange={(url) =>
+                            setForm((prev) => {
+                              const next = [...(prev.gallery || [])];
+                              next[idx] = { ...next[idx], image: url };
+                              return { ...prev, gallery: next };
+                            })
+                          }
+                          placeholder="Upload slide photo to Cloudflare R2 or paste URL"
+                        />
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <Input
+                            type="text"
+                            placeholder="Caption label (e.g. Before / After Transformation)"
+                            value={slide.label || ""}
+                            onChange={(e) =>
+                              setForm((prev) => {
+                                const next = [...(prev.gallery || [])];
+                                next[idx] = { ...next[idx], label: e.target.value };
+                                return { ...prev, gallery: next };
+                              })
+                            }
+                            className="h-9 text-[12px]"
+                          />
+                          <Select
+                            value={slide.tag || "none"}
+                            onValueChange={(val) =>
+                              setForm((prev) => {
+                                const next = [...(prev.gallery || [])];
+                                next[idx] = { ...next[idx], tag: val === "none" ? "" : val };
+                                return { ...prev, gallery: next };
+                              })
+                            }
+                          >
+                            <SelectTrigger className="h-9 text-[12px]">
+                              <SelectValue placeholder="Badge color" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="before">Before (Amber Badge)</SelectItem>
+                              <SelectItem value="after">After (Green Badge)</SelectItem>
+                              <SelectItem value="none">No Badge</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div className="space-y-1.5">
                   <Label>Event Title *</Label>
@@ -587,11 +732,11 @@ export const SpecialEventsPage = () => {
                 <div className="space-y-1.5">
                   <Label>Poster Image Preset</Label>
                   <Select
-                    value={form.image}
+                    value={POSTER_PRESETS.some((p) => p.value === form.image) ? form.image : ""}
                     onValueChange={(val) => setForm({ ...form, image: val })}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Choose poster" />
+                      <SelectValue placeholder="Choose preset or upload below" />
                     </SelectTrigger>
                     <SelectContent>
                       {POSTER_PRESETS.map((p) => (

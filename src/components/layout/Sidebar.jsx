@@ -7,6 +7,7 @@ import {
   Users,
   ShoppingCart,
   MessageSquare,
+  Settings,
   X,
   ChevronLeft,
   ChevronRight
@@ -29,7 +30,8 @@ export const Sidebar = ({
     { to: "/batches", label: "Batches & Time Slots", icon: Clock, count: batchesCount },
     { to: "/bookings", label: "Student Rosters", icon: Users, count: bookingsCount },
     { to: "/products", label: "Store & Equipment", icon: ShoppingCart },
-    { to: "/inquiries", label: "Inbound Leads", icon: MessageSquare, count: inquiriesCount }
+    { to: "/inquiries", label: "Inbound Leads", icon: MessageSquare, count: inquiriesCount },
+    { to: "/settings", label: "Site Settings", icon: Settings }
   ];
 
   return (

@@ -23,6 +23,7 @@ import {
   DialogHeader,
   DialogTitle
 } from "@/components/ui/dialog";
+import { getBatchRoster } from "../utils/batchRoster";
 
 export const OverviewPage = () => {
   const { batches = [], registrations = [], backendStats } = useOutletContext();
@@ -37,8 +38,12 @@ export const OverviewPage = () => {
 
   const paidEnrollmentsCount = backendStats?.paidRegistrations ?? paidRegistrations.length;
   const totalSeats = batches.reduce((sum, b) => sum + (b.capacity || 20), 0);
+  const totalBatchEnrolled = batches.reduce(
+    (sum, b) => sum + (b.enrolledCount ?? getBatchRoster(b, registrations).length),
+    0
+  );
   const overallOccupancy =
-    totalSeats > 0 ? Math.min(100, Math.round((paidEnrollmentsCount / totalSeats) * 100)) : 0;
+    totalSeats > 0 ? Math.min(100, Math.round((totalBatchEnrolled / totalSeats) * 100)) : 0;
 
   return (
     <div className="space-y-6">
@@ -180,11 +185,10 @@ export const OverviewPage = () => {
         {/* Slot Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-5">
           {batches.map((batch) => {
-            const enrolledInSlot = paidRegistrations.filter(
-              (r) => r.slot === batch.slotTime || r.batchId === batch._id
-            );
+            const enrolledInSlot = getBatchRoster(batch, registrations);
+            const enrolledCount = batch.enrolledCount ?? enrolledInSlot.length;
             const occupancy = Math.round(
-              (enrolledInSlot.length / (batch.capacity || 20)) * 100
+              (enrolledCount / (batch.capacity || 20)) * 100
             );
 
             return (
@@ -228,9 +232,9 @@ export const OverviewPage = () => {
                   {/* Occupancy Bar */}
                   <div className="mt-4">
                     <div className="flex justify-between text-[11.5px] font-semibold text-[#1C3325]">
-                      <span>{enrolledInSlot.length} Enrolled</span>
+                      <span>{enrolledCount} Enrolled</span>
                       <span className="text-[#5C665F]">
-                        {Math.max(0, (batch.capacity || 20) - enrolledInSlot.length)} Spots Left
+                        {Math.max(0, (batch.capacity || 20) - enrolledCount)} Spots Left
                       </span>
                     </div>
                     <div className="mt-1.5 h-2 w-full rounded-full bg-[#E2DDD2] overflow-hidden">
@@ -251,7 +255,7 @@ export const OverviewPage = () => {
                     className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#E2DDD2] bg-white py-2 text-[12px] font-bold text-[#1C3325] hover:bg-[#FAF8F2] hover:border-[#1C3325] transition-colors cursor-pointer"
                   >
                     <Users className="h-4 w-4 text-[#0E6848] shrink-0" />
-                    <span>View Roster ({enrolledInSlot.length})</span>
+                    <span>View Roster ({enrolledCount})</span>
                   </button>
                   <Link
                     to="/batches"
@@ -286,9 +290,7 @@ export const OverviewPage = () => {
 
               <div className="px-6 py-4 max-h-[60vh] overflow-y-auto space-y-2.5">
                 {(() => {
-                  const roster = paidRegistrations.filter(
-                    (r) => r.slot === viewingBatch.slotTime || r.batchId === viewingBatch._id
-                  );
+                  const roster = getBatchRoster(viewingBatch, registrations);
 
                   if (roster.length === 0) {
                     return (

@@ -10,6 +10,8 @@ import {
   MessageCircle
 } from "lucide-react";
 import { CustomSelect } from "../components/common/CustomSelect";
+import { ImageUploadField } from "../components/common/ImageUploadField";
+import { getBatchRoster } from "../utils/batchRoster";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -262,12 +264,7 @@ export const BatchesPage = () => {
             })
             .map((b) => {
               const enrolledCount =
-                b.enrolledCount ??
-                registrations.filter(
-                  (r) =>
-                    r.paymentStatus === "completed" &&
-                    (r.slot === b.slotTime || r.batchId === b._id)
-                ).length;
+                b.enrolledCount ?? getBatchRoster(b, registrations).length;
 
               return (
                 <TableRow key={b._id}>
@@ -371,11 +368,7 @@ export const BatchesPage = () => {
 
               <div className="p-5 max-h-[60vh] overflow-y-auto space-y-2.5">
                 {(() => {
-                  const roster = registrations.filter(
-                    (r) =>
-                      r.paymentStatus === "completed" &&
-                      (r.slot === viewingBatch.slotTime || r.batchId === viewingBatch._id)
-                  );
+                  const roster = getBatchRoster(viewingBatch, registrations);
 
                   if (roster.length === 0) {
                     return (
@@ -676,6 +669,106 @@ export const BatchesPage = () => {
                     </SelectContent>
                   </Select>
                 </div>
+
+                <ImageUploadField
+                  label="Batch Cover Photo (Cloudflare R2)"
+                  value={editingBatch.workshopImage ?? editingBatch.workshopId?.image ?? ""}
+                  onChange={(url) =>
+                    setEditingBatch({
+                      ...editingBatch,
+                      workshopImage: url,
+                      workshopObjectPosition: editingBatch.workshopObjectPosition || "center 50%"
+                    })
+                  }
+                  folder="batches"
+                  placeholder="Upload a photo to update this batch's storefront image"
+                />
+
+                {/* Live Photo Framing / Focal Crop Position */}
+                {(() => {
+                  const previewUrl = editingBatch.workshopImage ?? editingBatch.workshopId?.image ?? "";
+                  const isHttpUrl = typeof previewUrl === "string" && /^https?:\/\//i.test(previewUrl.trim());
+                  const currentPos =
+                    editingBatch.workshopObjectPosition ??
+                    editingBatch.workshopId?.objectPosition ??
+                    "center 50%";
+                  const percentMatch = String(currentPos).match(/(\d+)%/);
+                  const currentPercent = percentMatch
+                    ? Math.min(100, Math.max(0, Number(percentMatch[1])))
+                    : currentPos.includes("top")
+                    ? 10
+                    : currentPos.includes("bottom")
+                    ? 90
+                    : 50;
+
+                  const setPercent = (val) =>
+                    setEditingBatch({
+                      ...editingBatch,
+                      workshopObjectPosition: `center ${val}%`
+                    });
+
+                  return (
+                    <div className="space-y-2.5 rounded-xl border border-[#E2DDD2] bg-[#FAF8F4] p-3.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <Label className="text-[12.5px] font-semibold text-[#1C3325]">
+                          Photo Framing (Card Crop Position)
+                        </Label>
+                        <span className="text-[11px] font-mono text-muted-foreground">
+                          center {currentPercent}%
+                        </span>
+                      </div>
+
+                      {isHttpUrl && (
+                        <div className="relative h-40 w-full rounded-xl overflow-hidden bg-neutral-200 border border-[#2D4A37]/15">
+                          <img
+                            src={previewUrl.trim()}
+                            alt="Card crop preview"
+                            className="h-full w-full object-cover transition-all duration-150"
+                            style={{ objectPosition: `center ${currentPercent}%` }}
+                          />
+                          <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-white/90 text-[10px] font-bold text-[#1C3325]">
+                            Live Storefront Card Preview
+                          </span>
+                        </div>
+                      )}
+
+                      <div className="flex items-center gap-3">
+                        <span className="text-[11px] text-muted-foreground shrink-0">Top</span>
+                        <input
+                          type="range"
+                          min={0}
+                          max={100}
+                          step={1}
+                          value={currentPercent}
+                          onChange={(e) => setPercent(Number(e.target.value))}
+                          className="w-full accent-[#1C3325] cursor-pointer"
+                        />
+                        <span className="text-[11px] text-muted-foreground shrink-0">Bottom</span>
+                      </div>
+
+                      <div className="flex flex-wrap gap-1.5">
+                        {[
+                          { label: "Top (15%)", val: 15 },
+                          { label: "Upper (35%)", val: 35 },
+                          { label: "Center (50%)", val: 50 },
+                          { label: "Lower (75%)", val: 75 },
+                          { label: "Bottom (88%)", val: 88 }
+                        ].map((preset) => (
+                          <Button
+                            key={preset.val}
+                            type="button"
+                            variant={currentPercent === preset.val ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => setPercent(preset.val)}
+                            className="h-7 px-2.5 text-[11px]"
+                          >
+                            {preset.label}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 <div className="space-y-1.5">
                   <Label>Zoom Link</Label>

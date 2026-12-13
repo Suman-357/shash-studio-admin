@@ -261,6 +261,57 @@ export const adminApi = {
     const data = await parseJsonSafe(res);
     if (!res.ok) throw new Error(data.message || "Failed to update order status");
     return data.data;
+  },
+
+  // Media Uploads (Cloudflare R2 via Backend)
+  uploadImage: async (file, folder = "general") => {
+    const token = localStorage.getItem("shash_admin_token");
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("folder", folder);
+
+    const res = await fetch(`${API_BASE_URL}/uploads/image`, {
+      method: "POST",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: formData
+    });
+    const data = await parseJsonSafe(res);
+    if (!res.ok) {
+      throw new Error(data.message || "Failed to upload image to Cloudflare R2");
+    }
+    return data.data;
+  },
+
+  deleteImage: async (urlOrKey) => {
+    const res = await fetch(`${API_BASE_URL}/uploads`, {
+      method: "DELETE",
+      headers: getHeaders(),
+      body: JSON.stringify({ url: urlOrKey })
+    });
+    const data = await parseJsonSafe(res);
+    if (!res.ok) throw new Error(data.message || "Failed to delete image");
+    return data.data;
+  },
+
+  // Global Site Settings (Top Bar Announcements, Contact, Social Links)
+  getSiteSettings: async () => {
+    const res = await fetch(`${API_BASE_URL}/settings`, {
+      headers: getHeaders()
+    });
+    const data = await parseJsonSafe(res);
+    if (!res.ok) throw new Error(data.message || "Failed to fetch site settings");
+    return data.data;
+  },
+
+  updateSiteSettings: async (settingsData) => {
+    const res = await fetch(`${API_BASE_URL}/settings`, {
+      method: "PUT",
+      headers: getHeaders(),
+      body: JSON.stringify(settingsData)
+    });
+    const data = await parseJsonSafe(res);
+    if (!res.ok) throw new Error(data.message || "Failed to update site settings");
+    return data.data;
   }
 };
 
