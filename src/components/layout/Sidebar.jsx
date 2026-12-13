@@ -7,6 +7,7 @@ import {
   Users,
   Repeat,
   ShoppingCart,
+  Images,
   MessageSquare,
   Settings,
   X,
@@ -33,6 +34,7 @@ export const Sidebar = ({
     { to: "/bookings", label: "Student Rosters", icon: Users, count: bookingsCount },
     { to: "/subscriptions", label: "Subscriptions", icon: Repeat, count: subscriptionsCount },
     { to: "/products", label: "Store & Equipment", icon: ShoppingCart },
+    { to: "/gallery", label: "Gallery & Photos", icon: Images },
     { to: "/inquiries", label: "Inbound Leads", icon: MessageSquare, count: inquiriesCount },
     { to: "/settings", label: "Site Settings", icon: Settings }
   ];

@@ -8,6 +8,7 @@ import { BookingsPage } from "./pages/BookingsPage";
 import { SubscriptionsPage } from "./pages/SubscriptionsPage";
 import { InquiriesPage } from "./pages/InquiriesPage";
 import { ProductsPage } from "./pages/ProductsPage";
+import { GalleryPage } from "./pages/GalleryPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { LoginPage } from "./pages/LoginPage";
 
@@ -45,6 +46,7 @@ export default function App() {
           <Route path="bookings" element={<BookingsPage />} />
           <Route path="subscriptions" element={<SubscriptionsPage />} />
           <Route path="products" element={<ProductsPage />} />
+          <Route path="gallery" element={<GalleryPage />} />
           <Route path="inquiries" element={<InquiriesPage />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

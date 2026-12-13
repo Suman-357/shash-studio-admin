@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { PlusCircle, Sparkles, Users, Pencil, Trash2 } from "lucide-react";
+import { PlusCircle, Sparkles, Users, Pencil, Trash2, Share2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { ImageUploadField } from "../components/common/ImageUploadField";
 import {
@@ -237,6 +237,22 @@ export const SpecialEventsPage = () => {
     }
   };
 
+  const getStorefrontBaseUrl = () =>
+    import.meta.env.VITE_STOREFRONT_URL ||
+    (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+      ? "http://localhost:5173"
+      : "https://sushiidays.com");
+
+  const handleCopyEventLink = async (ev) => {
+    const link = `${getStorefrontBaseUrl()}/?event=${encodeURIComponent(ev.slug || ev._id)}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      showToast(`Registration link copied: ${link}`);
+    } catch {
+      window.prompt("Copy registration link:", link);
+    }
+  };
+
   const handleDelete = (ev) => {
     if (!window.confirm(`Delete or deactivate "${ev.title} · ${ev.eventDateLabel}"?`)) return;
     deleteSpecialEventMutation.mutate(ev._id, {
@@ -422,6 +438,16 @@ export const SpecialEventsPage = () => {
                   </Button>
 
                   <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleCopyEventLink(ev)}
+                      title="Copy direct registration link"
+                    >
+                      <Share2 className="h-3.5 w-3.5" />
+                      <span>Copy Link</span>
+                    </Button>
                     <Button
                       type="button"
                       variant="outline"

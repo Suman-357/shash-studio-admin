@@ -7,7 +7,10 @@ import {
   Users,
   Pencil,
   RefreshCw,
-  MessageCircle
+  MessageCircle,
+  LayoutGrid,
+  List,
+  Share2
 } from "lucide-react";
 import { CustomSelect } from "../components/common/CustomSelect";
 import { ImageUploadField } from "../components/common/ImageUploadField";
@@ -18,6 +21,7 @@ import {
 import { getBatchRoster } from "../utils/batchRoster";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -63,6 +67,28 @@ export const BatchesPage = () => {
   const [isCreatingBatch, setIsCreatingBatch] = useState(false);
   const [isCreatingSection, setIsCreatingSection] = useState(false);
   const [sectionFilter, setSectionFilter] = useState("all");
+  const [viewMode, setViewMode] = useState(() => localStorage.getItem("shash_batches_view_v2") || "grid");
+
+  const handleSetViewMode = (mode) => {
+    setViewMode(mode);
+    localStorage.setItem("shash_batches_view_v2", mode);
+  };
+
+  const handleCopyBatchLink = async (b) => {
+    const baseUrl =
+      import.meta.env.VITE_STOREFRONT_URL ||
+      (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+        ? "http://localhost:5173"
+        : "https://sushiidays.com");
+    const slugOrId = b.workshopId?.slug || b.workshopId?._id || b._id;
+    const link = `${baseUrl}/?batch=${encodeURIComponent(slugOrId)}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      showToast(`Batch registration link copied: ${link}`);
+    } catch {
+      window.prompt("Copy batch registration link:", link);
+    }
+  };
 
   const [newBatchForm, setNewBatchForm] = useState({
     title: "",
@@ -210,74 +236,260 @@ export const BatchesPage = () => {
         </div>
       </div>
 
-      {/* Dynamic Section Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
-        <button
-          type="button"
-          onClick={() => setSectionFilter("all")}
-          className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[12px] font-bold transition-all shrink-0 cursor-pointer ${
-            sectionFilter === "all"
-              ? "bg-[#1C3325] text-white shadow-2xs"
-              : "bg-white text-[#5C665F] border border-[#E2DDD2] hover:bg-[#F3F0E8]"
-          }`}
-        >
-          <span>🌿</span>
-          <span>All Sections</span>
-          <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-            sectionFilter === "all" ? "bg-white/20 text-white" : "bg-[#EDE8DE] text-[#5C665F]"
-          }`}>
-            {batches.length}
-          </span>
-        </button>
+      {/* Dynamic Section Filter Tabs + View Switcher */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <button
+            type="button"
+            onClick={() => setSectionFilter("all")}
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[12px] font-bold transition-all shrink-0 cursor-pointer ${
+              sectionFilter === "all"
+                ? "bg-[#1C3325] text-white shadow-2xs"
+                : "bg-white text-[#5C665F] border border-[#E2DDD2] hover:bg-[#F3F0E8]"
+            }`}
+          >
+            <span>🌿</span>
+            <span>All Sections</span>
+            <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+              sectionFilter === "all" ? "bg-white/20 text-white" : "bg-[#EDE8DE] text-[#5C665F]"
+            }`}>
+              {batches.length}
+            </span>
+          </button>
 
-        {sections.map((sec) => {
-          const secKey = sec.slug || sec.id;
-          const count = batches.filter(b => (b.section || b.workshopId?.section) === secKey).length;
-          const isActive = sectionFilter === secKey;
-          return (
-            <button
-              key={secKey}
-              type="button"
-              onClick={() => setSectionFilter(secKey)}
-              className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[12px] font-bold transition-all shrink-0 cursor-pointer ${
-                isActive
-                  ? "bg-[#1C3325] text-white shadow-2xs"
-                  : "bg-white text-[#5C665F] border border-[#E2DDD2] hover:bg-[#F3F0E8]"
-              }`}
-            >
-              <span>{sec.emoji || "✨"}</span>
-              <span>{sec.name}</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-                isActive ? "bg-white/20 text-white" : "bg-[#EDE8DE] text-[#5C665F]"
-              }`}>
-                {count}
-              </span>
-            </button>
-          );
-        })}
+          {sections.map((sec) => {
+            const secKey = sec.slug || sec.id;
+            const count = batches.filter(b => (b.section || b.workshopId?.section) === secKey).length;
+            const isActive = sectionFilter === secKey;
+            return (
+              <button
+                key={secKey}
+                type="button"
+                onClick={() => setSectionFilter(secKey)}
+                className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[12px] font-bold transition-all shrink-0 cursor-pointer ${
+                  isActive
+                    ? "bg-[#1C3325] text-white shadow-2xs"
+                    : "bg-white text-[#5C665F] border border-[#E2DDD2] hover:bg-[#F3F0E8]"
+                }`}
+              >
+                <span>{sec.emoji || "✨"}</span>
+                <span>{sec.name}</span>
+                <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+                  isActive ? "bg-white/20 text-white" : "bg-[#EDE8DE] text-[#5C665F]"
+                }`}>
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Grid / Table View Switcher */}
+        <div className="inline-flex items-center rounded-xl border border-[#E2DDD2] bg-white p-1 shrink-0 self-start sm:self-auto">
+          <Button
+            type="button"
+            variant={viewMode === "grid" ? "default" : "ghost"}
+            size="sm"
+            onClick={() => handleSetViewMode("grid")}
+            className="h-8 px-3 text-[12px] gap-1.5"
+          >
+            <LayoutGrid className="h-3.5 w-3.5" />
+            <span>Grid</span>
+          </Button>
+          <Button
+            type="button"
+            variant={viewMode === "table" ? "default" : "ghost"}
+            size="sm"
+            onClick={() => handleSetViewMode("table")}
+            className="h-8 px-3 text-[12px] gap-1.5"
+          >
+            <List className="h-3.5 w-3.5" />
+            <span>Table</span>
+          </Button>
+        </div>
       </div>
 
-      {/* Table Container (shadcn Table) */}
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Batch Code</TableHead>
-            <TableHead>Program &amp; Title</TableHead>
-            <TableHead>Current Slot Timing</TableHead>
-            <TableHead>Occupancy / Capacity</TableHead>
-            <TableHead>Instructor</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {batches
-            .filter((b) => {
-              if (sectionFilter === "all") return true;
-              const bSec = b.section || b.workshopId?.section || "yoga";
-              return bSec === sectionFilter;
-            })
-            .map((b) => {
+      {(() => {
+        const filteredBatches = batches.filter((b) => {
+          if (sectionFilter === "all") return true;
+          const bSec = b.section || b.workshopId?.section || "yoga";
+          return bSec === sectionFilter;
+        });
+
+        if (viewMode === "grid") {
+          return (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredBatches.map((b) => {
+                const enrolledCount =
+                  b.enrolledCount ?? getBatchRoster(b, registrations).length;
+                const capacity = b.capacity || 20;
+                const occupancy = Math.min(100, Math.round((enrolledCount / capacity) * 100));
+                const coverUrl =
+                  typeof b.workshopId?.image === "string" && /^https?:\/\//i.test(b.workshopId.image.trim())
+                    ? b.workshopId.image.trim()
+                    : "";
+
+                return (
+                  <Card
+                    key={b._id}
+                    className="flex flex-col justify-between p-5 bg-[#FDFBF7] border border-[#2D4A37]/10 hover:border-[#2D4A37]/25 rounded-3xl shadow-xs hover:shadow-md transition-all"
+                  >
+                    <div className="space-y-3.5">
+                      {/* Storefront-matched Cover Photo (h-52 sm:h-56, rounded-2xl) */}
+                      <div className="relative h-52 sm:h-56 w-full rounded-2xl overflow-hidden bg-neutral-100 shadow-inner">
+                        {coverUrl ? (
+                          <img
+                            src={coverUrl}
+                            alt={b.title}
+                            className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
+                            style={{ objectPosition: b.workshopId?.objectPosition || "center 50%" }}
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div className="h-full w-full flex flex-col items-center justify-center bg-[#EDE8DE]/60 text-muted-foreground text-[12px] p-4 text-center">
+                            <span className="font-semibold text-[#1C3325]">No R2 cover photo uploaded</span>
+                            <span className="text-[11px] mt-0.5">Click Edit to upload a photo</span>
+                          </div>
+                        )}
+
+                        {/* Top-left Batch Code & Top-right Status */}
+                        <div className="absolute top-3 left-3 z-10">
+                          <Badge variant="secondary" className="font-mono text-[10px] bg-white/95 text-[#1C3325] shadow-xs">
+                            {b.batchCode}
+                          </Badge>
+                        </div>
+                        <div className="absolute top-3 right-3 z-10">
+                          <Badge variant={b.status === "active" ? "success" : "warning"} className="shadow-xs">
+                            {b.status}
+                          </Badge>
+                        </div>
+
+                        {/* Bottom-left Schedule Pill (matches student portal card) */}
+                        <div className="absolute bottom-3 left-3 z-10 pointer-events-none">
+                          <span className="px-2.5 py-1 rounded-full bg-[#FDFBF7]/95 backdrop-blur-md text-[10.5px] font-bold text-[#1C3325] shadow-xs">
+                            {b.section === "music" ? "🎵 Music" : b.section === "other" ? "🍃 Other" : "🧘 Yoga"} · {b.instructorName || "Sushii"}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Title & Program */}
+                      <div className="space-y-1">
+                        <h3 className="font-sans text-lg font-bold text-[#1C3325] leading-snug">
+                          {b.workshopId?.title || b.title}
+                        </h3>
+                        <p className="text-[12px] text-[#5B635E] font-medium line-clamp-1">
+                          {b.title}
+                        </p>
+                      </div>
+
+                      {/* Timing & Price Bar (matches student portal card) */}
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#2D4A37]/10">
+                        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[#1C3325] min-w-0">
+                          <AlarmClock className="h-3.5 w-3.5 text-[#C26D38] shrink-0" />
+                          <span className="truncate">{b.slotTime}</span>
+                        </div>
+                        <div className="shrink-0">
+                          {typeof b.workshopId?.price === "number" && b.workshopId.price > 0 ? (
+                            <span className="text-lg font-bold text-[#1C3325] whitespace-nowrap">
+                              ₹{b.workshopId.price.toLocaleString("en-IN")}
+                            </span>
+                          ) : (
+                            <span className="px-2.5 py-1 rounded-full bg-[#1C3325] text-white text-[10px] font-bold uppercase tracking-wide">
+                              Enquire on WhatsApp
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Admin Occupancy Bar */}
+                      <div>
+                        <div className="flex justify-between text-[11.5px] font-semibold text-[#1C3325]">
+                          <span>{enrolledCount} / {capacity} Students</span>
+                          <span className="text-muted-foreground">
+                            {Math.max(0, capacity - enrolledCount)} spots left
+                          </span>
+                        </div>
+                        <div className="mt-1.5 h-2 w-full rounded-full bg-[#E2DDD2] overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all ${
+                              occupancy >= 90 ? "bg-[#C26D38]" : "bg-[#1C3325]"
+                            }`}
+                            style={{ width: `${occupancy}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Admin Actions */}
+                    <div className="mt-4 pt-3 border-t border-[#2D4A37]/10 flex items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setViewingBatch(b)}
+                        className="flex-1 text-[12px] gap-1.5 rounded-full"
+                      >
+                        <Users className="h-3.5 w-3.5" />
+                        <span>Roster ({enrolledCount})</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={() => handleCopyBatchLink(b)}
+                        title="Copy direct registration link"
+                        className="rounded-full"
+                      >
+                        <Share2 className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={() => setEditingBatch(b)}
+                        title="Edit batch settings"
+                        className="rounded-full"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={() => {
+                          setReschedulingBatch(b);
+                          setRescheduleBatchForm({ newSlotTime: b.slotTime, reason: "" });
+                        }}
+                        title="Reschedule slot timing"
+                        className="rounded-full"
+                      >
+                        <RefreshCw className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          );
+        }
+
+        return (
+          /* Table Container (shadcn Table) */
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Batch Code</TableHead>
+                <TableHead>Program &amp; Title</TableHead>
+                <TableHead>Price</TableHead>
+                <TableHead>Current Slot Timing</TableHead>
+                <TableHead>Occupancy / Capacity</TableHead>
+                <TableHead>Instructor</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredBatches.map((b) => {
               const enrolledCount =
                 b.enrolledCount ?? getBatchRoster(b, registrations).length;
 
@@ -298,6 +510,17 @@ export const BatchesPage = () => {
                     <div className="text-[11.5px] text-muted-foreground">
                       {b.workshopId?.title || "Flagship 21-Day"}
                     </div>
+                  </TableCell>
+                  <TableCell>
+                    {typeof b.workshopId?.price === "number" && b.workshopId.price > 0 ? (
+                      <span className="font-bold text-[#1C3325] text-[13.5px]">
+                        ₹{b.workshopId.price.toLocaleString("en-IN")}
+                      </span>
+                    ) : (
+                      <Badge variant="secondary" className="text-[11px]">
+                        WhatsApp Enquiry
+                      </Badge>
+                    )}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1.5 font-bold text-foreground">
@@ -341,6 +564,15 @@ export const BatchesPage = () => {
                         type="button"
                         variant="outline"
                         size="icon"
+                        onClick={() => handleCopyBatchLink(b)}
+                        title="Copy direct registration link"
+                      >
+                        <Share2 className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
                         onClick={() => setEditingBatch(b)}
                         title="Edit batch settings"
                       >
@@ -363,8 +595,10 @@ export const BatchesPage = () => {
                 </TableRow>
               );
             })}
-        </TableBody>
-      </Table>
+            </TableBody>
+          </Table>
+        );
+      })()}
 
       {/* MODAL 1: VIEW BATCH ROSTER (Radix Dialog) */}
       <Dialog open={Boolean(viewingBatch)} onOpenChange={(open) => !open && setViewingBatch(null)}>
@@ -676,22 +910,40 @@ export const BatchesPage = () => {
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
-                  <Label>Status</Label>
-                  <Select
-                    value={editingBatch.status || "upcoming"}
-                    onValueChange={(val) => setEditingBatch({ ...editingBatch, status: val })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="upcoming">Upcoming</SelectItem>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="completed">Completed</SelectItem>
-                      <SelectItem value="cancelled">Cancelled</SelectItem>
-                    </SelectContent>
-                  </Select>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label>Batch Price (₹)</Label>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={editingBatch.workshopPrice ?? editingBatch.workshopId?.price ?? 0}
+                      onChange={(e) =>
+                        setEditingBatch({ ...editingBatch, workshopPrice: e.target.value })
+                      }
+                      placeholder="e.g. 699 (0 for WhatsApp Enquiry)"
+                    />
+                    <p className="text-[11px] text-muted-foreground">
+                      Set to 0 for WhatsApp Enquiry only.
+                    </p>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label>Status</Label>
+                    <Select
+                      value={editingBatch.status || "upcoming"}
+                      onValueChange={(val) => setEditingBatch({ ...editingBatch, status: val })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="upcoming">Upcoming</SelectItem>
+                        <SelectItem value="active">Active</SelectItem>
+                        <SelectItem value="completed">Completed</SelectItem>
+                        <SelectItem value="cancelled">Cancelled</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
 
                 <ImageUploadField

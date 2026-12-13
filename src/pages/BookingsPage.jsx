@@ -27,12 +27,14 @@ import {
 export const BookingsPage = () => {
   const {
     batches = [],
+    specialEvents = [],
     registrations = [],
     rescheduleStudentMutation,
     togglePaymentMutation,
     showToast
   } = useOutletContext();
 
+  const [batchFilter, setBatchFilter] = useState("all");
   const [slotFilter, setSlotFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [paymentFilter, setPaymentFilter] = useState("all");
@@ -43,7 +45,45 @@ export const BookingsPage = () => {
     reason: "Student requested alternative morning slot"
   });
 
-  const uniqueSlots = Array.from(new Set(batches.map((b) => b.slotTime).filter(Boolean)));
+  const batchOptions = (() => {
+    const map = new Map();
+    specialEvents.forEach((ev) => {
+      const key = ev.slug || ev._id;
+      if (key && !map.has(key)) {
+        map.set(key, { value: key, label: ev.title, emoji: "✨" });
+      }
+    });
+    batches.forEach((b) => {
+      const slug = b.workshopId?.slug;
+      const title = b.workshopId?.title || b.title;
+      const key = slug || b._id;
+      if (key && !map.has(key)) {
+        map.set(key, { value: key, label: title, emoji: "🧘" });
+      }
+    });
+    registrations.forEach((r) => {
+      const key = r.workshopId || r.workshopTitle;
+      const title = r.workshopTitle || r.workshopId;
+      if (key && !map.has(key)) {
+        map.set(key, {
+          value: key,
+          label: title,
+          emoji: r.registrationType === "special_event" ? "✨" : "🧘"
+        });
+      }
+    });
+    return [
+      { value: "all", label: "All Batches & Events", emoji: "📋" },
+      ...Array.from(map.values())
+    ];
+  })();
+
+  const uniqueSlots = Array.from(
+    new Set([
+      ...batches.map((b) => b.slotTime),
+      ...registrations.map((r) => r.slot)
+    ].filter(Boolean))
+  );
   const slotOptions = [
     { value: "all", label: "All Daily Time Slots", emoji: "🗓️" },
     ...uniqueSlots.map((slot) => ({
@@ -54,6 +94,11 @@ export const BookingsPage = () => {
   ];
 
   const filteredRegistrations = registrations.filter((r) => {
+    const matchesBatch =
+      batchFilter === "all" ||
+      r.workshopId === batchFilter ||
+      String(r.batchId || "") === batchFilter ||
+      r.workshopTitle === batchFilter;
     const rSlot = r.slot || "";
     const matchesSlot = slotFilter === "all" || rSlot.includes(slotFilter);
     const matchesPayment = paymentFilter === "all" || r.paymentStatus === paymentFilter;
@@ -64,7 +109,7 @@ export const BookingsPage = () => {
       (r.bookingId && r.bookingId.toLowerCase().includes(q)) ||
       (r.whatsapp && r.whatsapp.includes(q)) ||
       (r.email && r.email.toLowerCase().includes(q));
-    return matchesSlot && matchesPayment && matchesSearch;
+    return matchesBatch && matchesSlot && matchesPayment && matchesSearch;
   });
 
   const handleTogglePayment = (reg) => {
@@ -119,7 +164,7 @@ export const BookingsPage = () => {
       </div>
 
       {/* Filters Bar */}
-      <Card className="p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+      <Card className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
         {/* Search */}
         <div className="space-y-1">
           <Label className="block text-[11px] uppercase tracking-wider text-muted-foreground">
@@ -130,6 +175,18 @@ export const BookingsPage = () => {
             placeholder="Name, Phone, Email, Booking ID..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+
+        {/* Filter by Batch / Special Event */}
+        <div className="space-y-1">
+          <Label className="block text-[11px] uppercase tracking-wider text-muted-foreground">
+            Filter by Batch
+          </Label>
+          <CustomSelect
+            value={batchFilter}
+            onChange={(e) => setBatchFilter(e.target.value)}
+            options={batchOptions}
           />
         </div>
 
@@ -348,3 +405,5 @@ export const BookingsPage = () => {
     </div>
   );
 };
+
+export default BookingsPage;

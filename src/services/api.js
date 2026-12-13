@@ -312,6 +312,48 @@ export const adminApi = {
     const data = await parseJsonSafe(res);
     if (!res.ok) throw new Error(data.message || "Failed to update site settings");
     return data.data;
+  },
+
+  // Gallery & Studio Photos (Cloudflare R2)
+  getGalleryPhotos: async () => {
+    const res = await fetch(`${API_BASE_URL}/gallery?all=true`, {
+      headers: getHeaders()
+    });
+    const data = await parseJsonSafe(res);
+    if (!res.ok) throw new Error(data.message || "Failed to fetch gallery photos");
+    return data.data || [];
+  },
+
+  createGalleryPhoto: async (payload) => {
+    const res = await fetch(`${API_BASE_URL}/gallery`, {
+      method: "POST",
+      headers: getHeaders(),
+      body: JSON.stringify(payload)
+    });
+    const data = await parseJsonSafe(res);
+    if (!res.ok) throw new Error(data.message || "Failed to add gallery photo");
+    return data.data;
+  },
+
+  updateGalleryPhoto: async (id, payload) => {
+    const res = await fetch(`${API_BASE_URL}/gallery/${id}`, {
+      method: "PUT",
+      headers: getHeaders(),
+      body: JSON.stringify(payload)
+    });
+    const data = await parseJsonSafe(res);
+    if (!res.ok) throw new Error(data.message || "Failed to update gallery photo");
+    return data.data;
+  },
+
+  deleteGalleryPhoto: async (id) => {
+    const res = await fetch(`${API_BASE_URL}/gallery/${id}`, {
+      method: "DELETE",
+      headers: getHeaders()
+    });
+    const data = await parseJsonSafe(res);
+    if (!res.ok) throw new Error(data.message || "Failed to delete gallery photo");
+    return data.data;
   }
 };
 

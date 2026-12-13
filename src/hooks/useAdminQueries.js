@@ -58,9 +58,22 @@ export const useInquiriesQuery = () => {
   return useQuery({
     queryKey: QUERY_KEYS.INQUIRIES,
     queryFn: async () => {
-      const res = await axiosInstance.get("/inquiries");
+      const res = await axiosInstance.get("/inquiries", { params: { limit: 1000 } });
       const list = res.data?.inquiries || res.data;
       return Array.isArray(list) ? list : [];
+    }
+  });
+};
+
+export const useUpdateInquiryStatusMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, status, notes }) => {
+      const res = await axiosInstance.patch(`/inquiries/${id}`, { status, notes });
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.INQUIRIES });
     }
   });
 };
