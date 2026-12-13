@@ -12,7 +12,8 @@ export const QUERY_KEYS = {
   PRODUCTS: ["products"],
   ORDERS: ["orders"],
   SPECIAL_EVENTS: ["special-events"],
-  SPECIAL_EVENT_DETAIL: (id) => ["special-events", id]
+  SPECIAL_EVENT_DETAIL: (id) => ["special-events", id],
+  SUBSCRIPTIONS: ["subscriptions"]
 };
 
 // 1. Batches Query
@@ -230,6 +231,69 @@ export const useDeleteSpecialEventMutation = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.SPECIAL_EVENTS });
+    }
+  });
+};
+
+// 8. Subscriptions Query & Lifecycle Mutations
+export const useSubscriptionsQuery = (params = {}) => {
+  return useQuery({
+    queryKey: [...QUERY_KEYS.SUBSCRIPTIONS, params],
+    queryFn: async () => {
+      const res = await axiosInstance.get("/subscriptions", { params });
+      return res.data || { subscriptions: [], stats: {} };
+    }
+  });
+};
+
+export const usePauseSubscriptionMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id) => {
+      const res = await axiosInstance.post(`/subscriptions/${id}/pause`);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.SUBSCRIPTIONS });
+    }
+  });
+};
+
+export const useResumeSubscriptionMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id) => {
+      const res = await axiosInstance.post(`/subscriptions/${id}/resume`);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.SUBSCRIPTIONS });
+    }
+  });
+};
+
+export const useCancelSubscriptionMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, cancelAtCycleEnd = false }) => {
+      const res = await axiosInstance.post(`/subscriptions/${id}/cancel`, { cancelAtCycleEnd });
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.SUBSCRIPTIONS });
+    }
+  });
+};
+
+export const useSyncSubscriptionMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id) => {
+      const res = await axiosInstance.post(`/subscriptions/${id}/sync`);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.SUBSCRIPTIONS });
     }
   });
 };

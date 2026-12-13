@@ -5,6 +5,7 @@ import { OverviewPage } from "./pages/OverviewPage";
 import { SpecialEventsPage } from "./pages/SpecialEventsPage";
 import { BatchesPage } from "./pages/BatchesPage";
 import { BookingsPage } from "./pages/BookingsPage";
+import { SubscriptionsPage } from "./pages/SubscriptionsPage";
 import { InquiriesPage } from "./pages/InquiriesPage";
 import { ProductsPage } from "./pages/ProductsPage";
 import { SettingsPage } from "./pages/SettingsPage";
@@ -42,6 +43,7 @@ export default function App() {
           <Route path="special-events" element={<SpecialEventsPage />} />
           <Route path="batches" element={<BatchesPage />} />
           <Route path="bookings" element={<BookingsPage />} />
+          <Route path="subscriptions" element={<SubscriptionsPage />} />
           <Route path="products" element={<ProductsPage />} />
           <Route path="inquiries" element={<InquiriesPage />} />
           <Route path="settings" element={<SettingsPage />} />

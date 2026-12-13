@@ -11,6 +11,10 @@ import {
 } from "lucide-react";
 import { CustomSelect } from "../components/common/CustomSelect";
 import { ImageUploadField } from "../components/common/ImageUploadField";
+import {
+  SubscriptionConfigFields,
+  DEFAULT_SUBSCRIPTION_CONFIG
+} from "../components/common/SubscriptionConfigFields";
 import { getBatchRoster } from "../utils/batchRoster";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -70,7 +74,9 @@ export const BatchesPage = () => {
     zoomLink: "https://zoom.us/j/shash-live",
     whatsappGroupLink: "",
     startDate: "2026-08-01",
-    endDate: "2026-08-21"
+    endDate: "2026-08-21",
+    billingMode: "one_time",
+    subscriptionConfig: { ...DEFAULT_SUBSCRIPTION_CONFIG }
   });
 
   const [newSectionForm, setNewSectionForm] = useState({
@@ -126,10 +132,16 @@ export const BatchesPage = () => {
           workshopId: "21day",
           instructorName: "Sushii",
           zoomLink: "https://zoom.us/j/shash-live",
+          whatsappGroupLink: "",
           startDate: "2026-08-01",
-          endDate: "2026-08-21"
+          endDate: "2026-08-21",
+          billingMode: "one_time",
+          subscriptionConfig: { ...DEFAULT_SUBSCRIPTION_CONFIG }
         });
         showToast("New batch slot published to database!");
+      },
+      onError: (err) => {
+        showToast(err.message || "Failed to create batch");
       }
     });
   };
@@ -143,6 +155,9 @@ export const BatchesPage = () => {
         onSuccess: () => {
           setEditingBatch(null);
           showToast(`Batch "${editingBatch.title}" updated successfully!`);
+        },
+        onError: (err) => {
+          showToast(err.message || "Failed to update batch");
         }
       }
     );
@@ -586,6 +601,15 @@ export const BatchesPage = () => {
                   Tip: Turn ON &ldquo;Approve New Members&rdquo; in WhatsApp Group Settings so only paid students are approved.
                 </p>
               </div>
+
+              <SubscriptionConfigFields
+                billingMode={newBatchForm.billingMode}
+                subscriptionConfig={newBatchForm.subscriptionConfig}
+                onBillingModeChange={(val) => setNewBatchForm({ ...newBatchForm, billingMode: val })}
+                onSubscriptionConfigChange={(cfg) =>
+                  setNewBatchForm({ ...newBatchForm, subscriptionConfig: cfg })
+                }
+              />
             </div>
 
             <DialogFooter>
@@ -791,6 +815,17 @@ export const BatchesPage = () => {
                     Tip: Turn ON &ldquo;Approve New Members&rdquo; in WhatsApp Group Settings so only paid students are approved.
                   </p>
                 </div>
+
+                <SubscriptionConfigFields
+                  billingMode={editingBatch.billingMode || "one_time"}
+                  subscriptionConfig={editingBatch.subscriptionConfig || DEFAULT_SUBSCRIPTION_CONFIG}
+                  onBillingModeChange={(val) =>
+                    setEditingBatch({ ...editingBatch, billingMode: val })
+                  }
+                  onSubscriptionConfigChange={(cfg) =>
+                    setEditingBatch({ ...editingBatch, subscriptionConfig: cfg })
+                  }
+                />
               </div>
 
               <DialogFooter>

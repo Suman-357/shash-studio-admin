@@ -18,7 +18,8 @@ import {
   useSpecialEventsQuery,
   useCreateSpecialEventMutation,
   useUpdateSpecialEventMutation,
-  useDeleteSpecialEventMutation
+  useDeleteSpecialEventMutation,
+  useSubscriptionsQuery
 } from "../../hooks/useAdminQueries";
 
 export const AdminLayout = ({ onLogout }) => {
@@ -39,6 +40,8 @@ export const AdminLayout = ({ onLogout }) => {
   const { data: backendStats } = useStatsQuery();
   const { data: sections = [] } = useSectionsQuery();
   const { data: specialEvents = [] } = useSpecialEventsQuery();
+  const { data: subscriptionsData } = useSubscriptionsQuery();
+  const activeSubscriptionsCount = subscriptionsData?.stats?.activeCount || 0;
 
   // TanStack Mutations
   const createBatchMutation = useCreateBatchMutation();
@@ -73,6 +76,7 @@ export const AdminLayout = ({ onLogout }) => {
         batchesCount={batches.length}
         specialEventsCount={specialEvents.length}
         bookingsCount={registrations.length}
+        subscriptionsCount={activeSubscriptionsCount}
         inquiriesCount={inquiries.length}
       />
 

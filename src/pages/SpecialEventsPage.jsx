@@ -3,6 +3,10 @@ import { useOutletContext } from "react-router-dom";
 import { PlusCircle, Sparkles, Users, Pencil, Trash2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { ImageUploadField } from "../components/common/ImageUploadField";
+import {
+  SubscriptionConfigFields,
+  DEFAULT_SUBSCRIPTION_CONFIG
+} from "../components/common/SubscriptionConfigFields";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -60,7 +64,9 @@ const EMPTY_FORM = {
   gallery: [],
   status: "open",
   isFeatured: true,
-  isActive: true
+  isActive: true,
+  billingMode: "one_time",
+  subscriptionConfig: { ...DEFAULT_SUBSCRIPTION_CONFIG }
 };
 
 const POSTER_PRESETS = [
@@ -131,7 +137,12 @@ export const SpecialEventsPage = () => {
         : [],
       status: ev.status || "open",
       isFeatured: Boolean(ev.isFeatured),
-      isActive: ev.isActive !== false
+      isActive: ev.isActive !== false,
+      billingMode: ev.billingMode || "one_time",
+      subscriptionConfig: {
+        ...DEFAULT_SUBSCRIPTION_CONFIG,
+        ...(ev.subscriptionConfig || {})
+      }
     });
     setIsModalOpen(true);
   };
@@ -199,7 +210,9 @@ export const SpecialEventsPage = () => {
         })),
       status: form.status,
       isFeatured: Boolean(form.isFeatured),
-      isActive: Boolean(form.isActive)
+      isActive: Boolean(form.isActive),
+      billingMode: form.billingMode || "one_time",
+      subscriptionConfig: form.subscriptionConfig || DEFAULT_SUBSCRIPTION_CONFIG
     };
 
     if (editingId) {
@@ -696,6 +709,15 @@ export const SpecialEventsPage = () => {
                   />
                 </div>
               </div>
+
+              <SubscriptionConfigFields
+                billingMode={form.billingMode}
+                subscriptionConfig={form.subscriptionConfig}
+                onBillingModeChange={(val) => setForm({ ...form, billingMode: val })}
+                onSubscriptionConfigChange={(cfg) =>
+                  setForm({ ...form, subscriptionConfig: cfg })
+                }
+              />
 
               <div className="space-y-1.5">
                 <Label>Timing Slot(s) (comma-separated for multiple choices) *</Label>

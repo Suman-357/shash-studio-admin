@@ -5,6 +5,7 @@ import {
   Sparkles,
   Clock,
   Users,
+  Repeat,
   ShoppingCart,
   MessageSquare,
   Settings,
@@ -22,6 +23,7 @@ export const Sidebar = ({
   batchesCount = 0,
   specialEventsCount = 0,
   bookingsCount = 0,
+  subscriptionsCount = 0,
   inquiriesCount = 0
 }) => {
   const navItems = [
@@ -29,6 +31,7 @@ export const Sidebar = ({
     { to: "/special-events", label: "Special Events", icon: Sparkles, count: specialEventsCount },
     { to: "/batches", label: "Batches & Time Slots", icon: Clock, count: batchesCount },
     { to: "/bookings", label: "Student Rosters", icon: Users, count: bookingsCount },
+    { to: "/subscriptions", label: "Subscriptions", icon: Repeat, count: subscriptionsCount },
     { to: "/products", label: "Store & Equipment", icon: ShoppingCart },
     { to: "/inquiries", label: "Inbound Leads", icon: MessageSquare, count: inquiriesCount },
     { to: "/settings", label: "Site Settings", icon: Settings }
