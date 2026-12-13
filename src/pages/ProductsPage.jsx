@@ -610,7 +610,7 @@ export const ProductsPage = () => {
                     <TableHead>Customer &amp; WhatsApp</TableHead>
                     <TableHead>Item &amp; Qty</TableHead>
                     <TableHead>Amount</TableHead>
-                    <TableHead>Delivery City</TableHead>
+                    <TableHead>Delivery Address</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
@@ -675,8 +675,32 @@ export const ProductsPage = () => {
                         <TableCell className="font-sans font-bold text-primary tabular-nums">
                           ₹{ord.totalAmount}
                         </TableCell>
-                        <TableCell className="text-muted-foreground">
-                          {ord.shippingAddress?.city || "Mysuru"} ({ord.shippingAddress?.pincode})
+                        <TableCell className="max-w-[260px]">
+                          {ord.shippingAddress?.street ? (
+                            <div className="space-y-0.5 text-[12px] leading-snug">
+                              <p className="font-medium text-foreground">
+                                {ord.shippingAddress.street}
+                              </p>
+                              <p className="text-muted-foreground">
+                                {[
+                                  ord.shippingAddress.city,
+                                  ord.shippingAddress.state
+                                ]
+                                  .filter(Boolean)
+                                  .join(", ")}
+                                {ord.shippingAddress.pincode
+                                  ? ` - ${ord.shippingAddress.pincode}`
+                                  : ""}
+                              </p>
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground text-[12px]">
+                              {ord.shippingAddress?.city || "—"}
+                              {ord.shippingAddress?.pincode
+                                ? ` (${ord.shippingAddress.pincode})`
+                                : ""}
+                            </span>
+                          )}
                         </TableCell>
                         <TableCell>
                           <Badge variant={statusVariant} className="uppercase">
