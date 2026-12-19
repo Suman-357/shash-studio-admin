@@ -14,7 +14,8 @@ import {
   ChevronRight,
   Inbox,
   Users,
-  IndianRupee
+  IndianRupee,
+  TrendingUp
 } from "lucide-react";
 import { CustomSelect } from "../components/common/CustomSelect";
 import { Input } from "@/components/ui/input";
@@ -78,7 +79,7 @@ export const BookingsPage = () => {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
-  const [paymentFilter, setPaymentFilter] = useState("all");
+  const [paymentFilter, setPaymentFilter] = useState("completed"); // completed | abandoned | all
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   const [page, setPage] = useState(1);
@@ -190,21 +191,49 @@ export const BookingsPage = () => {
     () => baseFiltered.filter((r) => r.paymentStatus === "completed"),
     [baseFiltered]
   );
-  const pendingInBase = useMemo(
-    () => baseFiltered.filter((r) => r.paymentStatus !== "completed"),
-    [baseFiltered]
-  );
+
+  // Deduplicated Abandoned Checkouts:
+  // 1) Exclude anyone who already completed payment for the same batch
+  // 2) Collapse multiple retries by the same phone + batch into their latest attempt (with attemptCount)
+  const abandonedInBase = useMemo(() => {
+    const paidPhoneBatchSet = new Set(
+      registrations
+        .filter((r) => r.paymentStatus === "completed")
+        .map((r) => `${String(r.whatsapp || "").replace(/\D/g, "").slice(-10)}::${r.workshopId || r.workshopTitle || ""}`)
+    );
+
+    const byPhoneBatch = new Map();
+    for (const r of baseFiltered) {
+      if (r.paymentStatus === "completed") continue;
+      const phone10 = String(r.whatsapp || "").replace(/\D/g, "").slice(-10);
+      const key = `${phone10 || r._id}::${r.workshopId || r.workshopTitle || ""}`;
+      if (phone10 && paidPhoneBatchSet.has(key)) continue;
+
+      if (!byPhoneBatch.has(key)) {
+        byPhoneBatch.set(key, { ...r, _attemptCount: 1 });
+      } else {
+        const existing = byPhoneBatch.get(key);
+        existing._attemptCount += 1;
+      }
+    }
+    return Array.from(byPhoneBatch.values());
+  }, [baseFiltered, registrations]);
 
   const filteredRegistrations = useMemo(() => {
     if (paymentFilter === "completed") return paidInBase;
-    if (paymentFilter === "pending") return pendingInBase;
+    if (paymentFilter === "abandoned") return abandonedInBase;
     return baseFiltered;
-  }, [paymentFilter, baseFiltered, paidInBase, pendingInBase]);
+  }, [paymentFilter, baseFiltered, paidInBase, abandonedInBase]);
 
   const paidRevenueTotal = useMemo(
     () => paidInBase.reduce((sum, r) => sum + (r.amount || 0), 0),
     [paidInBase]
   );
+
+  const conversionRate = useMemo(() => {
+    const denom = paidInBase.length + abandonedInBase.length;
+    return denom > 0 ? Math.round((paidInBase.length / denom) * 100) : 0;
+  }, [paidInBase.length, abandonedInBase.length]);
 
   useEffect(() => {
     setPage(1);
@@ -233,7 +262,7 @@ export const BookingsPage = () => {
     setDatePreset("all");
     setDateFrom("");
     setDateTo("");
-    setPaymentFilter("all");
+    setPaymentFilter("completed");
   };
 
   const handleTogglePayment = (reg) => {
@@ -280,13 +309,6 @@ export const BookingsPage = () => {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
           {
-            label: "Total Registered",
-            value: baseFiltered.length,
-            icon: Users,
-            iconBg: "bg-[#EDE8DE] text-[#1C3325]",
-            valueColor: "text-[#1C3325]"
-          },
-          {
             label: "Paid Students",
             value: paidInBase.length,
             icon: CheckCircle2,
@@ -294,17 +316,24 @@ export const BookingsPage = () => {
             valueColor: "text-[#0E6848]"
           },
           {
-            label: "Pending",
-            value: pendingInBase.length,
+            label: "Paid Revenue",
+            value: `₹${paidRevenueTotal.toLocaleString("en-IN")}`,
+            icon: IndianRupee,
+            iconBg: "bg-[#FDEBDD] text-[#C26D38]",
+            valueColor: "text-[#1C3325]"
+          },
+          {
+            label: "Pending / Failed",
+            value: abandonedInBase.length,
             icon: Clock3,
             iconBg: "bg-[#FEF3D6] text-[#945B09]",
             valueColor: "text-[#945B09]"
           },
           {
-            label: "Paid Revenue",
-            value: `₹${paidRevenueTotal.toLocaleString("en-IN")}`,
-            icon: IndianRupee,
-            iconBg: "bg-[#FDEBDD] text-[#C26D38]",
+            label: "Conversion Rate",
+            value: `${conversionRate}%`,
+            icon: TrendingUp,
+            iconBg: "bg-[#EDE8DE] text-[#1C3325]",
             valueColor: "text-[#1C3325]"
           }
         ].map((stat) => {
@@ -337,9 +366,9 @@ export const BookingsPage = () => {
           {/* Left: Status Tabs */}
           <div className="inline-flex items-center gap-1 rounded-xl bg-[#F3F0E8] p-1 self-start">
             {[
-              { key: "all", label: "All Registered", count: baseFiltered.length },
-              { key: "completed", label: "Paid", count: paidInBase.length },
-              { key: "pending", label: "Pending", count: pendingInBase.length }
+              { key: "completed", label: "Paid Students", count: paidInBase.length },
+              { key: "abandoned", label: "Pending / Failed", count: abandonedInBase.length },
+              { key: "all", label: "All Records", count: baseFiltered.length }
             ].map((tab) => {
               const active = paymentFilter === tab.key;
               return (
@@ -510,9 +539,13 @@ export const BookingsPage = () => {
                   const phone10 = String(reg.whatsapp || "").replace(/\D/g, "").slice(-10);
                   const isPaid = reg.paymentStatus === "completed";
                   const isSpecial = reg.registrationType === "special_event";
-                  const waHref = `https://wa.me/91${phone10}?text=${encodeURIComponent(
-                    `Namaskara ${reg.fullName}, greetings from SHASH Studios Mysuru.`
-                  )}`;
+                  const directLink = isSpecial
+                    ? `https://sushiidays.com/?event=${encodeURIComponent(reg.workshopId || "")}`
+                    : `https://sushiidays.com/?batch=${encodeURIComponent(reg.workshopId || "")}`;
+                  const waMessage = isPaid
+                    ? `Namaskara ${reg.fullName}, greetings from SHASH Studios Mysuru.`
+                    : `Namaskara ${reg.fullName}, we noticed your registration for ${reg.workshopTitle || "SHASH Studios"} wasn't completed. Let us know if you faced any payment issue or need help joining! You can complete it here: ${directLink}`;
+                  const waHref = `https://wa.me/91${phone10}?text=${encodeURIComponent(waMessage)}`;
 
                   return (
                     <TableRow
@@ -531,6 +564,11 @@ export const BookingsPage = () => {
                             </p>
                             <p className="font-mono text-[11px] text-[#5C665F] mt-0.5">
                               {reg.bookingId}
+                              {reg._attemptCount > 1 && (
+                                <span className="ml-1.5 font-sans text-[10.5px] font-semibold text-[#945B09]">
+                                  ({reg._attemptCount} attempts)
+                                </span>
+                              )}
                             </p>
                           </div>
                         </div>
@@ -597,18 +635,34 @@ export const BookingsPage = () => {
                       {/* Actions */}
                       <TableCell className="py-3.5 pr-5 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
-                          <Button
-                            asChild
-                            type="button"
-                            variant="outline"
-                            size="icon"
-                            className="h-8 w-8 rounded-full border-[#E2DDD2]"
-                            title="WhatsApp student"
-                          >
-                            <a href={waHref} target="_blank" rel="noreferrer">
-                              <MessageCircle className="h-3.5 w-3.5 text-[#0E6848]" />
-                            </a>
-                          </Button>
+                          {!isPaid ? (
+                            <Button
+                              asChild
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="h-8 rounded-full border-[#0E6848]/30 text-[#0E6848] hover:bg-[#E3F5EE] px-3 gap-1.5 text-[11.5px] font-semibold"
+                              title="Send WhatsApp payment recovery message"
+                            >
+                              <a href={waHref} target="_blank" rel="noreferrer">
+                                <MessageCircle className="h-3.5 w-3.5" />
+                                <span>Follow Up</span>
+                              </a>
+                            </Button>
+                          ) : (
+                            <Button
+                              asChild
+                              type="button"
+                              variant="outline"
+                              size="icon"
+                              className="h-8 w-8 rounded-full border-[#E2DDD2]"
+                              title="WhatsApp student"
+                            >
+                              <a href={waHref} target="_blank" rel="noreferrer">
+                                <MessageCircle className="h-3.5 w-3.5 text-[#0E6848]" />
+                              </a>
+                            </Button>
+                          )}
                           <Button
                             type="button"
                             variant="outline"
